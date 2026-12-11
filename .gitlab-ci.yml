@@ -1,0 +1,160 @@
+stages:
+  - buildStg
+  - deployStg
+  - buildPrg
+  - deployPrd
+
+variables:
+  IMAGE: "${CI_REGISTRY}/${CI_PROJECT_NAME}:${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}"
+  PROD_NAMESPACE: "manavi-frontend-prd"
+  STAGING_NAMESPACE: "manavi-frontend-stg"
+
+build-job-stg:
+  image: "docker.arvancloud.ir/tiangolo/docker-with-compose:latest"
+  stage: buildStg
+  tags:
+    - k8sir
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASS $CI_REGISTRY_URL
+    - |
+      PUBLIC_API_V1="${STG_NEXT_PUBLIC_API_V1:-$STG_BACKEND_BASE_URL}"
+      test -n "$PUBLIC_API_V1"
+      test -n "$STG_FRONT_BASE_URL"
+      printf 'NEXT_PUBLIC_API_V1=%s\n' "$PUBLIC_API_V1" > .env
+      printf 'BACKEND_BASE_URL=%s\n' "$PUBLIC_API_V1" >> .env
+      printf 'FRONT_BASE_URL=%s\n' "$STG_FRONT_BASE_URL" >> .env
+    - echo "Building the Docker image"
+    - docker build . -t $IMAGE
+    - docker push $IMAGE
+  only:
+    - staging
+
+deploy-job-stg:
+  image: "docker.arvancloud.ir/alpine/k8s:1.30.2"
+  stage: deployStg
+  tags:
+    - k8sir
+  script:
+    - echo "Deploying the Docker image"
+    - mkdir -p /root/.kube/
+    - mkdir -p /root/.config/helm
+    - echo "$SHDCKUBECONFIG" | base64 -d > /root/.kube/config
+    - echo "$SHDCHELMREPO" | base64 -d > /root/.config/helm/repositories.yaml
+    - |
+      export STG_PUBLIC_API_V1="${STG_NEXT_PUBLIC_API_V1:-$STG_BACKEND_BASE_URL}"
+      test -n "$STG_PUBLIC_API_V1"
+      test -n "$STG_FRONT_BASE_URL"
+      test -n "$STG_DOMAIN"
+    - envsubst < values.stg.yaml > helm-values.yaml
+    - 'echo "Expected image: $IMAGE"'
+    - 'grep -n "image:" helm-values.yaml'
+    - 'grep -nE "healthPath|NEXT_PUBLIC_API_V1|BACKEND_BASE_URL|FRONT_BASE_URL|AUTH_URL|NEXTAUTH_URL|AUTH_TRUST_HOST" helm-values.yaml'
+    - helm repo update
+    - helm upgrade --install $STAGING_NAMESPACE bernet/next-stack -f ./helm-values.yaml --set next.image="$IMAGE" --namespace $STAGING_NAMESPACE --create-namespace
+    - helm status $STAGING_NAMESPACE --namespace $STAGING_NAMESPACE
+    - kubectl get deploy,rs,pods,svc,ingress -n $STAGING_NAMESPACE -o wide
+    - 'kubectl get pods -n $STAGING_NAMESPACE -o custom-columns=NAME:.metadata.name,IMAGE:.spec.containers[*].image,READY:.status.containerStatuses[*].ready,RESTARTS:.status.containerStatuses[*].restartCount,PHASE:.status.phase'
+    - |
+      DEPLOYS="$(kubectl get deploy -n "$STAGING_NAMESPACE" -l app.kubernetes.io/instance="$STAGING_NAMESPACE" -o name)"
+      if [ -z "$DEPLOYS" ]; then
+        DEPLOYS="$(kubectl get deploy -n "$STAGING_NAMESPACE" -o name)"
+      fi
+      if [ -z "$DEPLOYS" ]; then
+        echo "No deployments found in namespace $STAGING_NAMESPACE"
+        kubectl get all -n "$STAGING_NAMESPACE"
+        exit 1
+      fi
+      for deploy in $DEPLOYS; do
+        echo "Describing $deploy"
+        kubectl describe "$deploy" -n "$STAGING_NAMESPACE"
+      done
+    - |
+      PODS="$(kubectl get pods -n "$STAGING_NAMESPACE" -l app.kubernetes.io/instance="$STAGING_NAMESPACE" -o name)"
+      if [ -z "$PODS" ]; then
+        PODS="$(kubectl get pods -n "$STAGING_NAMESPACE" -o name)"
+      fi
+      for pod in $PODS; do
+        READY="$(kubectl get "$pod" -n "$STAGING_NAMESPACE" -o jsonpath='{.status.containerStatuses[*].ready}' || true)"
+        PHASE="$(kubectl get "$pod" -n "$STAGING_NAMESPACE" -o jsonpath='{.status.phase}' || true)"
+        echo "$pod phase=$PHASE ready=$READY"
+        if [ "$PHASE" != "Running" ] || printf '%s\n' "$READY" | grep -q "false" || [ -z "$READY" ]; then
+          echo "Describing non-ready $pod"
+          kubectl describe "$pod" -n "$STAGING_NAMESPACE" || true
+          echo "Current logs for $pod"
+          kubectl logs "$pod" -n "$STAGING_NAMESPACE" --all-containers --tail=200 || true
+          echo "Previous logs for $pod"
+          kubectl logs "$pod" -n "$STAGING_NAMESPACE" --all-containers --previous --tail=200 || true
+        fi
+      done
+    - |
+      DEPLOYS="$(kubectl get deploy -n "$STAGING_NAMESPACE" -l app.kubernetes.io/instance="$STAGING_NAMESPACE" -o name)"
+      if [ -z "$DEPLOYS" ]; then
+        DEPLOYS="$(kubectl get deploy -n "$STAGING_NAMESPACE" -o name)"
+      fi
+      for deploy in $DEPLOYS; do
+        kubectl rollout status "$deploy" -n "$STAGING_NAMESPACE" --timeout=3m
+      done
+    - 'kubectl get pods -n $STAGING_NAMESPACE -o custom-columns=NAME:.metadata.name,IMAGE:.spec.containers[*].image,READY:.status.containerStatuses[*].ready,RESTARTS:.status.containerStatuses[*].restartCount,PHASE:.status.phase'
+  after_script:
+    - 'kubectl get pods -n $STAGING_NAMESPACE -o wide || true'
+    - 'kubectl describe pods -n $STAGING_NAMESPACE || true'
+    - |
+      PODS="$(kubectl get pods -n "$STAGING_NAMESPACE" -o name 2>/dev/null || true)"
+      for pod in $PODS; do
+        echo "===== Current logs: $pod ====="
+        kubectl logs "$pod" -n "$STAGING_NAMESPACE" --all-containers --tail=300 || true
+        echo "===== Previous logs: $pod ====="
+        kubectl logs "$pod" -n "$STAGING_NAMESPACE" --all-containers --previous --tail=300 || true
+      done
+    - 'kubectl get events -n $STAGING_NAMESPACE --sort-by=.lastTimestamp | tail -40 || true'
+  only:
+    - staging
+
+build-job-prd:
+  image: "docker.arvancloud.ir/tiangolo/docker-with-compose:latest"
+  stage: buildPrg
+  tags:
+    - k8sir
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASS $CI_REGISTRY_URL
+    - |
+      PUBLIC_API_V1="${NEXT_PUBLIC_API_V1:-$BACKEND_BASE_URL}"
+      test -n "$PUBLIC_API_V1"
+      printf 'NEXT_PUBLIC_API_V1=%s\n' "$PUBLIC_API_V1" > .env
+      printf 'BACKEND_BASE_URL=%s\n' "$PUBLIC_API_V1" >> .env
+      printf 'FRONT_BASE_URL=%s\n' "$FRONT_BASE_URL" >> .env
+    - echo "Building the Docker image"
+    - docker build . -t $IMAGE
+    - docker push $IMAGE
+  only:
+    - main
+
+deploy-job-prd:
+  image: "docker.arvancloud.ir/alpine/k8s:1.30.2"
+  stage: deployPrd
+  tags:
+    - k8sir
+  script:
+    - echo "Deploying the Docker image"
+    - mkdir -p /root/.kube/
+    - mkdir -p /root/.config/helm
+    - echo "$SHDCKUBECONFIG" | base64 -d > /root/.kube/config
+    - echo "$SHDCHELMREPO" | base64 -d > /root/.config/helm/repositories.yaml
+    - |
+      export PUBLIC_API_V1="${NEXT_PUBLIC_API_V1:-$BACKEND_BASE_URL}"
+      test -n "$PUBLIC_API_V1"
+      test -n "$BACKEND_BASE_URL"
+      test -n "$FRONT_BASE_URL"
+      test -n "$DOMAIN"
+    - envsubst < values.prd.yaml > helm-values.yaml
+    - 'echo "Expected image: $IMAGE"'
+    - 'grep -n "image:" helm-values.yaml'
+    - helm repo update
+    - helm upgrade --install $PROD_NAMESPACE bernet/next-stack -f ./helm-values.yaml --set next.image="$IMAGE" --namespace $PROD_NAMESPACE --create-namespace --wait --timeout 10m
+    - kubectl get deploy -n $PROD_NAMESPACE -l app.kubernetes.io/instance=$PROD_NAMESPACE -o name | xargs -r -n1 kubectl rollout status -n $PROD_NAMESPACE --timeout=10m
+    - 'kubectl get pods -n $PROD_NAMESPACE -l app.kubernetes.io/instance=$PROD_NAMESPACE -o custom-columns=NAME:.metadata.name,IMAGE:.spec.containers[*].image,READY:.status.containerStatuses[*].ready,PHASE:.status.phase'
+  after_script:
+    - 'kubectl get pods -n $PROD_NAMESPACE -o wide || true'
+    - 'kubectl get events -n $PROD_NAMESPACE --sort-by=.lastTimestamp | tail -40 || true'
+  only:
+    - main

@@ -1,0 +1,5 @@
+/* Keep masonry items at their natural height so cards do not stretch or
+   leave empty space inside the column. */
+.user-review-masonry > div > div {
+  height: auto;
+}

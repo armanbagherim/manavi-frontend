@@ -1,0 +1,28 @@
+name: "manavi-frontend-prd"
+
+next:
+  replicaCount: 1
+  port: 3000
+  healthPath: "/api/health"
+  image: $IMAGE
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "8Gi"
+      cpu: "4"
+  ingress:
+    enabled: true
+    host: $DOMAIN
+
+  environment:
+    - name: NEXT_PUBLIC_API_V1
+      value: "$PUBLIC_API_V1"
+    - name: FRONT_BASE_URL
+      value: "$FRONT_BASE_URL"
+    - name: BACKEND_BASE_URL
+      value: "$BACKEND_BASE_URL"
+
+
+dockerConfigJson: $CI_DOCKER_CONFIG

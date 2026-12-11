@@ -1,0 +1,39 @@
+name: "manavi-frontend-stg"
+blockRobots: true
+
+next:
+  replicaCount: 1
+  port: 3000
+  healthPath: "/api/health"
+  image: $IMAGE
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "8Gi"
+      cpu: "4"
+  ingress:
+    enabled: true
+    host: $STG_DOMAIN
+
+  environment:
+    - name: NEXT_PUBLIC_API_V1
+      value: "$STG_PUBLIC_API_V1"
+    - name: BACKEND_BASE_URL
+      value: "$STG_PUBLIC_API_V1"
+    - name: FRONT_BASE_URL
+      value: "$STG_FRONT_BASE_URL"
+    - name: AUTH_SECRET
+      value: "$AUTH_SECRET"
+    - name: NEXTAUTH_SECRET
+      value: "$NEXTAUTH_SECRET"
+    - name: AUTH_URL
+      value: "$STG_FRONT_BASE_URL"
+    - name: NEXTAUTH_URL
+      value: "$STG_FRONT_BASE_URL"
+    - name: AUTH_TRUST_HOST
+      value: "true"
+
+
+dockerConfigJson: $CI_DOCKER_CONFIG
