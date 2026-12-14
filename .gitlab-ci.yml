@@ -24,7 +24,7 @@ build-job-stg:
       printf 'BACKEND_BASE_URL=%s\n' "$PUBLIC_API_V1" >> .env
       printf 'FRONT_BASE_URL=%s\n' "$STG_FRONT_BASE_URL" >> .env
     - echo "Building the Docker image"
-    - docker build . -t $IMAGE
+    - docker build --build-arg NEXT_PUBLIC_API_V1="$PUBLIC_API_V1" . -t $IMAGE
     - docker push $IMAGE
   only:
     - staging
@@ -124,7 +124,7 @@ build-job-prd:
       printf 'BACKEND_BASE_URL=%s\n' "$PUBLIC_API_V1" >> .env
       printf 'FRONT_BASE_URL=%s\n' "$FRONT_BASE_URL" >> .env
     - echo "Building the Docker image"
-    - docker build . -t $IMAGE
+    - docker build --build-arg NEXT_PUBLIC_API_V1="$PUBLIC_API_V1" . -t $IMAGE
     - docker push $IMAGE
   only:
     - main

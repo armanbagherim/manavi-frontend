@@ -47,6 +47,8 @@ RUN set -e \
 
 FROM deps AS builder
 WORKDIR /app
+ARG NEXT_PUBLIC_API_V1
+ENV NEXT_PUBLIC_API_V1=${NEXT_PUBLIC_API_V1}
 COPY . .
 RUN set -e \
     && built=0 \
