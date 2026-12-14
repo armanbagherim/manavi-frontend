@@ -1,4 +1,4 @@
-name: Deploy frontend to production
+name: Deploy frontend
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: frontend-production
+  group: production-deploy
   cancel-in-progress: false
 
 permissions:
@@ -16,84 +16,35 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: production
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Validate production configuration
+      - name: Deploy on production server
         env:
-          BACKEND_BASE_URL: ${{ secrets.BACKEND_BASE_URL }}
-          FRONT_BASE_URL: ${{ secrets.FRONT_BASE_URL }}
-          DOMAIN: ${{ secrets.DOMAIN }}
-          CI_REGISTRY_IMAGE: ${{ secrets.CI_REGISTRY_IMAGE }}
-          CI_REGISTRY_URL: ${{ secrets.CI_REGISTRY_URL }}
-          CI_REGISTRY_USER: ${{ secrets.CI_REGISTRY_USER }}
-          CI_REGISTRY_PASS: ${{ secrets.CI_REGISTRY_PASS }}
-          CI_DOCKER_CONFIG: ${{ secrets.CI_DOCKER_CONFIG }}
-          SHDCKUBECONFIG: ${{ secrets.SHDCKUBECONFIG }}
-          SHDCHELMREPO: ${{ secrets.SHDCHELMREPO }}
-          REQUIRED_SECRETS: >-
-            BACKEND_BASE_URL FRONT_BASE_URL DOMAIN CI_REGISTRY_IMAGE
-            CI_REGISTRY_URL CI_REGISTRY_USER CI_REGISTRY_PASS CI_DOCKER_CONFIG
-            SHDCKUBECONFIG SHDCHELMREPO
-          NEXT_PUBLIC_API_V1: ${{ secrets.NEXT_PUBLIC_API_V1 }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
-          for name in $REQUIRED_SECRETS; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Missing production secret: $name"
-              exit 1
-            fi
-          done
-
-      - name: Log in to container registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ secrets.CI_REGISTRY_URL }}
-          username: ${{ secrets.CI_REGISTRY_USER }}
-          password: ${{ secrets.CI_REGISTRY_PASS }}
-
-      - name: Build and push frontend image
-        env:
-          IMAGE: ${{ secrets.CI_REGISTRY_IMAGE }}:main-${{ github.sha }}
-          NEXT_PUBLIC_API_V1: ${{ secrets.NEXT_PUBLIC_API_V1 }}
-          BACKEND_BASE_URL: ${{ secrets.BACKEND_BASE_URL }}
-        run: |
-          API_URL="${NEXT_PUBLIC_API_V1:-$BACKEND_BASE_URL}"
-          docker build \
-            --build-arg NEXT_PUBLIC_API_V1="$API_URL" \
-            --tag "$IMAGE" .
-          docker push "$IMAGE"
-
-      - uses: azure/setup-kubectl@v4
-      - uses: azure/setup-helm@v4
-
-      - name: Configure Kubernetes and Helm
-        env:
-          KUBECONFIG_BASE64: ${{ secrets.SHDCKUBECONFIG }}
-          HELM_REPOSITORIES_BASE64: ${{ secrets.SHDCHELMREPO }}
-        run: |
-          mkdir -p "$HOME/.kube" "$HOME/.config/helm"
-          printf '%s' "$KUBECONFIG_BASE64" | base64 -d > "$HOME/.kube/config"
-          chmod 600 "$HOME/.kube/config"
-          printf '%s' "$HELM_REPOSITORIES_BASE64" | base64 -d > "$HOME/.config/helm/repositories.yaml"
-
-      - name: Deploy frontend
-        env:
-          IMAGE: ${{ secrets.CI_REGISTRY_IMAGE }}:main-${{ github.sha }}
-          DOMAIN: ${{ secrets.DOMAIN }}
-          BACKEND_BASE_URL: ${{ secrets.BACKEND_BASE_URL }}
-          FRONT_BASE_URL: ${{ secrets.FRONT_BASE_URL }}
-          PUBLIC_API_V1: ${{ secrets.NEXT_PUBLIC_API_V1 }}
-          CI_DOCKER_CONFIG: ${{ secrets.CI_DOCKER_CONFIG }}
-          PROD_NAMESPACE: manavi-frontend-prd
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gettext-base
-          PUBLIC_API_V1="${PUBLIC_API_V1:-$BACKEND_BASE_URL}"
-          envsubst < values.prd.yaml > "$RUNNER_TEMP/helm-values.yaml"
-          helm repo update
-          helm upgrade --install "$PROD_NAMESPACE" bernet/next-stack \
-            -f "$RUNNER_TEMP/helm-values.yaml" \
-            --set-string next.image="$IMAGE" \
-            --namespace "$PROD_NAMESPACE" --create-namespace --wait --timeout 10m
-          kubectl get pods -n "$PROD_NAMESPACE" -o wide
+          test -n "$DEPLOY_SSH_KEY"
+          test -n "$DEPLOY_KNOWN_HOSTS"
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+          ssh -i "$HOME/.ssh/deploy_key" \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            root@176.120.18.113 'bash -se' <<'REMOTE'
+          set -euo pipefail
+          exec 9>/var/lock/manavi-github-deploy.lock
+          flock -w 1800 9
+          path=/opt/manavi/amozesh-manavi-frontend-staging
+          test "$(git -C "$path" remote get-url origin)" = "https://github.com/armanbagherim/manavi-frontend.git"
+          git -C "$path" checkout main
+          if [ -n "$(git -C "$path" status --porcelain)" ]; then
+            git -C "$path" stash push --include-untracked \
+              -m "preserve local changes before GitHub deploy $(date -u +%Y%m%dT%H%M%SZ)"
+          fi
+          git -C "$path" pull --ff-only origin main
+          cd /opt/manavi/deploy
+          docker-compose build frontend
+          docker-compose up -d --no-deps frontend
+          docker-compose ps frontend
+          REMOTE
