@@ -3,7 +3,6 @@
 import { cn } from "@/lib/utils"
 import { UserReview } from "@/types/user-review"
 import UserReviewCard from "./UserReviewCard"
-import Masonry, { ResponsiveMasonry } from "react-responsive-masonry"
 import "../styles/user-review-styles.css"
 
 type UserReviewsGridProps = {
@@ -19,11 +18,11 @@ export default function UserReviewsGrid({
   columns = 3,
   maxHeight,
 }: UserReviewsGridProps) {
-  const breakpointsMap: Record<1 | 2 | 3 | 4, Record<number, number>> = {
-    1: { 0: 1 },
-    2: { 0: 1, 768: 2 },
-    3: { 0: 1, 768: 2, 1024: 3 },
-    4: { 0: 1, 768: 2, 1024: 3, 1280: 4 },
+  const columnClasses = {
+    1: "grid-cols-1",
+    2: "grid-cols-1 md:grid-cols-2",
+    3: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
+    4: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
   }
 
   // Compute per-card max height if a section-level maxHeight is provided
@@ -43,9 +42,7 @@ export default function UserReviewsGrid({
   const cardMaxHeight = computeCardMaxHeight()
 
   return (
-    <div className={cn(className)}>
-      <ResponsiveMasonry columnsCountBreakPoints={breakpointsMap[columns]}>
-        <Masonry gutter="16px" className="user-review-masonry">
+    <div className={cn("grid items-start gap-4", columnClasses[columns], className)}>
           {!!reviews?.length && reviews.map((review) => (
             <UserReviewCard
               key={review.id}
@@ -54,8 +51,6 @@ export default function UserReviewsGrid({
               maxHeight={cardMaxHeight}
             />
           ))}
-        </Masonry>
-      </ResponsiveMasonry>
     </div>
   )
 }

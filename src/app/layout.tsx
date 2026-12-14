@@ -11,7 +11,6 @@ import { NextAuthProvider } from "@/components/providers/session-provider"
 import { Toaster } from "@/components/ui/sonner"
 import ReactQueryProvider from "@/components/providers/react-query-provider"
 import { SessionIdProvider } from "@/components/shared/session-id-provider"
-import SplashScreen from "@/components/shared/splash-screen"
 
 const Vazir = localFont({
   src: [
@@ -123,7 +122,6 @@ export default function RootLayout({
             <SessionIdProvider>{children}</SessionIdProvider>
           </NextAuthProvider>
         </ReactQueryProvider>
-        <SplashScreen />
         <Toaster />
       </body>
     </html>

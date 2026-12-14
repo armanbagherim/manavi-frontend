@@ -95,7 +95,7 @@ const toFaDigits = (value: number): string =>
   ]
 
   const navigationItems = [
-    { id: "presenting", label: "در حال برگزاری...", sectionId: "course-presenting", visible: !!courseData.presenting_url || !!courseData.presenting_text },
+    { id: "presenting", label: "ورود به جلسه آنلاین", sectionId: "course-presenting", visible: !!courseData.has_presenting || !!courseData.presenting_url || !!courseData.presenting_text },
     {
       id: "prologue", label: "پیش درآمد", sectionId: "course-prologue", visible: !!courseData.prologue_file || !!courseData.prologue_text
     },
@@ -163,6 +163,14 @@ const toFaDigits = (value: number): string =>
         </div>
       </section>
 
+      <CoursePresenting
+        id={navigationItems[0].sectionId}
+        presenting_text={courseData.presenting_text}
+        presenting_url={courseData.presenting_url}
+        has_presenting={courseData.has_presenting}
+        schedule_text={courseData.schedule_text}
+      />
+
       {/* Course Content */}
       <section className="flex flex-col gap-8">
         {/* Course Introduction/Preview Section */}
@@ -173,13 +181,6 @@ const toFaDigits = (value: number): string =>
 
         {/* Navigation */}
         <DetailPageNavigator navigationItems={navigationItems} />
-
-        {/* Presenting Section */}
-        <CoursePresenting
-          id={navigationItems[0].sectionId}
-          presenting_text={courseData.presenting_text}
-          presenting_url={courseData.presenting_url}
-        />
 
         {/* Prologue Section */}
         <CoursePrologue

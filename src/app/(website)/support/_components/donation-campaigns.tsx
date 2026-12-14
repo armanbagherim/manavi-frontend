@@ -1,7 +1,7 @@
 import type { DonationCampaign } from "@/types/community"
 import { ArrowLeft, HeartHandshake, Target } from "lucide-react"
 
-function formatAmount(value: string) {
+function formatAmount(value: string | null) {
   const num = Number(value)
   return num ? num.toLocaleString("fa-IR") : "۰"
 }
@@ -67,10 +67,11 @@ export default function DonationCampaigns({
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {campaigns.map((campaign) => {
-          const percent = Math.min(
-            100,
-            Math.max(0, Number(campaign.progress_percent) || 0)
-          )
+          const hasGoal =
+            campaign.target_amount != null && Number(campaign.target_amount) > 0
+          const percent = hasGoal
+            ? Math.min(100, Math.max(0, Number(campaign.progress_percent) || 0))
+            : 0
           const imageSrc = campaign.image_url || campaign.image
           return (
             <article
@@ -94,9 +95,11 @@ export default function DonationCampaigns({
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-neutral-950/60 to-transparent"
                   aria-hidden="true"
                 />
-                <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold text-primary-800 backdrop-blur">
-                  {percent.toLocaleString("fa-IR")}% تکمیل
-                </span>
+                {hasGoal && (
+                  <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold text-primary-800 backdrop-blur">
+                    {percent.toLocaleString("fa-IR")}% تکمیل
+                  </span>
+                )}
               </div>
 
               <div className="flex flex-1 flex-col gap-3 p-5">
@@ -110,50 +113,53 @@ export default function DonationCampaigns({
                 )}
 
                 <div className="mt-auto flex flex-col gap-3 border-t border-neutral-100 pt-4">
-                  <div className="flex flex-col gap-1.5">
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-l from-primary-700 to-primary-500"
-                        style={{ width: `${percent}%` }}
-                        role="progressbar"
-                        aria-valuenow={percent}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between gap-2 text-[10px] text-neutral-400">
-                      <span>
-                        هدف:{" "}
-                        <span className="font-bold text-neutral-600">
-                          {formatAmount(campaign.target_amount)} تومان
-                        </span>
-                      </span>
-                      <span className="font-bold text-primary-800">
-                        {percent.toLocaleString("fa-IR")}%
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-end justify-between gap-2">
-                    <div className="flex flex-col">
-                      <span className="text-[10px] text-neutral-400">
-                        جمع‌آوری شده
-                      </span>
-                      <span className="text-sm font-extrabold text-neutral-900">
-                        {formatAmount(campaign.raised_amount)}{" "}
-                        <span className="text-[10px] font-medium text-neutral-400">
-                          تومان
-                        </span>
-                      </span>
-                    </div>
-                    <a
-                      href="#donate"
-                      className="inline-flex h-10 items-center gap-1 rounded-xl border border-primary/20 bg-primary/5 px-3 text-[11px] font-bold text-primary-800 transition hover:bg-primary/10"
-                    >
-                      حمایت
-                      <ArrowLeft className="size-3.5" />
-                    </a>
-                  </div>
+                  {hasGoal && (
+                    <>
+                      <div className="flex flex-col gap-1.5">
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-l from-primary-700 to-primary-500"
+                            style={{ width: `${percent}%` }}
+                            role="progressbar"
+                            aria-valuenow={percent}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-2 text-[10px] text-neutral-400">
+                          <span>
+                            هدف:{" "}
+                            <span className="font-bold text-neutral-600">
+                              {formatAmount(campaign.target_amount)} تومان
+                            </span>
+                          </span>
+                          <span className="font-bold text-primary-800">
+                            {percent.toLocaleString("fa-IR")}%
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-end justify-between gap-2">
+                        <div className="flex flex-col">
+                          <span className="text-[10px] text-neutral-400">
+                            جمع‌آوری شده
+                          </span>
+                          <span className="text-sm font-extrabold text-neutral-900">
+                            {formatAmount(campaign.raised_amount)}{" "}
+                            <span className="text-[10px] font-medium text-neutral-400">
+                              تومان
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                  <a
+                    href="#donate"
+                    className="inline-flex h-10 items-center gap-1 rounded-xl border border-primary/20 bg-primary/5 px-3 text-[11px] font-bold text-primary-800 transition hover:bg-primary/10"
+                  >
+                    حمایت
+                    <ArrowLeft className="size-3.5" />
+                  </a>
                 </div>
               </div>
             </article>

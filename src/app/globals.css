@@ -420,7 +420,7 @@
   }
 
   .container {
-    @apply w-dvw lg:max-w-["960px"] xl:max-w-["1250px"] mx-auto py-2 md:py-3 lg:py-4 xl:py-5 px-2 md:px-3 lg:px-4 xl:px-6;
+    @apply w-full lg:max-w-["960px"] xl:max-w-["1250px"] mx-auto py-2 md:py-3 lg:py-4 xl:py-5 px-2 md:px-3 lg:px-4 xl:px-6;
   }
 
   .animate-float-soft {

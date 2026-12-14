@@ -4,19 +4,19 @@ import { ReactNode } from "react";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="min-h-screen flex justify-center items-center md:items-start px-4 sm:px-6 lg:px-8">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f3f8f6] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <Image
         src="/assets/auth-shape.svg"
         alt="Auth Shape"
         width={1900}
         height={800}
         draggable={false}
-        className="w-full select-none fixed top-0 left-0 z-10"
+        className="pointer-events-none fixed left-0 top-0 z-0 w-full select-none opacity-35"
       />
 
-      <section className="container relative z-50 w-full flex flex-col gap-2 max-w-7xl mx-auto">
+      <section className="container relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-3">
         {/* LOGO */}
-        <Link href={"/"} className="self-end">
+        <Link href={"/"} className="self-end rounded-xl p-1 transition hover:bg-white/70" aria-label="بازگشت به خانه">
           <Image
             src={"/assets/logo.svg"}
             alt="Alireza Abdi"

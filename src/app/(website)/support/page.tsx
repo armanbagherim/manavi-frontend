@@ -151,7 +151,7 @@ export default async function SupportPage() {
         ))}
       </section>
 
-      <DonationCampaigns campaigns={campaigns} />
+      <div id="campaigns" className="scroll-mt-28"><DonationCampaigns campaigns={campaigns} /></div>
 
       <section id="donate" className="mt-12 scroll-mt-28">
         <div className="mb-5 flex flex-col gap-2">

@@ -103,6 +103,7 @@ export interface CourseDetail {
   prologue_file_name: string
   presenting_text: string
   presenting_url: string
+  has_presenting?: boolean
   goals?: string
   syllabus?: string
   schedule_text?: string

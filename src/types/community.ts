@@ -100,9 +100,9 @@ export interface DonationCampaign {
   id: number
   name: string
   description: string
-  target_amount: string
-  raised_amount: string
-  progress_percent: number
+  target_amount: string | null
+  raised_amount: string | null
+  progress_percent: number | null
   image: string | null
   image_url?: string | null
   is_active: boolean
