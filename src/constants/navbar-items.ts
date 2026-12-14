@@ -72,8 +72,8 @@ export const NAVBAR_ITEMS: NavbarItem[] = [
   },
   {
     id: 5,
-    title: "بلاگ",
-    href: "/blogs",
+    title: "دیوار شکرگزاری",
+    href: "/gratitude-wall",
   },
   {
     id: 6,

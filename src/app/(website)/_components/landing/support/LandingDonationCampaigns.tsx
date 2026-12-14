@@ -56,12 +56,11 @@ export default function LandingDonationCampaigns({
       ) : (
         <div className="-mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
           {items.map((campaign) => {
-            const percent = Math.min(
-              100,
-              Math.max(0, Number(campaign.progress_percent) || 0)
-            )
-            const raised = Number(campaign.raised_amount) || 0
-            const target = Number(campaign.target_amount) || 0
+            const hasGoal =
+              campaign.target_amount != null && Number(campaign.target_amount) > 0
+            const percent = hasGoal
+              ? Math.min(100, Math.max(0, Number(campaign.progress_percent) || 0))
+              : 0
 
             return (
               <article
@@ -111,41 +110,41 @@ export default function LandingDonationCampaigns({
                   ) : null}
 
                   <div className="mt-auto flex flex-col gap-2.5 pt-1">
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-neutral-500">
-                      <span>
-                        <span className="font-bold text-neutral-800">
-                          {formatNumber(raised)}
-                        </span>{" "}
-                        تومان جمع‌آوری شده
-                      </span>
-                      <span
-                        dir="ltr"
-                        className="rounded-full bg-primary/10 px-2 py-0.5 font-bold text-primary-800"
-                      >
-                        {formatNumber(Math.round(percent))}٪
-                      </span>
-                    </div>
-
-                    <div
-                      className="relative h-2 overflow-hidden rounded-full bg-neutral-100"
-                      role="progressbar"
-                      aria-valuenow={Math.round(percent)}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label={`پیشرفت کمپین ${campaign.name}`}
-                    >
-                      <span
-                        className="absolute inset-y-0 right-0 rounded-full bg-gradient-to-l from-primary to-primary-400"
-                        style={{ width: `${percent}%` }}
-                      />
-                    </div>
-
-                    {target > 0 ? (
+                    {hasGoal && (
+                      <>
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-neutral-500">
+                          <span>
+                            <span className="font-bold text-neutral-800">
+                              {formatNumber(Number(campaign.raised_amount) || 0)}
+                            </span>{" "}
+                            تومان جمع‌آوری شده
+                          </span>
+                          <span
+                            dir="ltr"
+                            className="rounded-full bg-primary/10 px-2 py-0.5 font-bold text-primary-800"
+                          >
+                            {formatNumber(Math.round(percent))}٪
+                          </span>
+                        </div>
+                        <div
+                          className="relative h-2 overflow-hidden rounded-full bg-neutral-100"
+                          role="progressbar"
+                          aria-valuenow={Math.round(percent)}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label={`پیشرفت کمپین ${campaign.name}`}
+                        >
+                          <span
+                            className="absolute inset-y-0 right-0 rounded-full bg-gradient-to-l from-primary to-primary-400"
+                            style={{ width: `${percent}%` }}
+                          />
+                        </div>
                       <p className="inline-flex items-center gap-1.5 text-[11px] text-neutral-400">
                         <Target className="size-3" aria-hidden="true" />
-                        هدف: {formatNumber(target)} تومان
+                        هدف: {formatNumber(Number(campaign.target_amount))} تومان
                       </p>
-                    ) : null}
+                      </>
+                    )}
 
                     <Link
                       href={routes.support}

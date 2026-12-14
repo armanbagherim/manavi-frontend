@@ -7,8 +7,8 @@ export default function LandingOnlineCourses({ courses }: { courses: Course[] })
   return (
     <section className="container" dir="rtl">
       <SectionHeader title="دوره‌های آنلاین" href="/courses?type=online" ctaLabel="همه دوره‌ها" />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {courses.slice(0, 3).map((course) => <CourseCard key={course.id} course={course} />)}
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {courses.slice(0, 4).map((course) => <CourseCard key={course.id} course={course} />)}
       </div>
     </section>
   )

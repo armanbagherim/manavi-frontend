@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import { toPersianDigits } from "@/components/ui/input"
 import OtpForm from "../../_components/otp-form"
 import { auth } from "@/auth"
+import { ArrowLeft, HeartHandshake, ShieldCheck } from "lucide-react"
 
 export default async function VerifyOtpPage({
   searchParams,
@@ -24,23 +25,31 @@ export default async function VerifyOtpPage({
   const phone_number = params?.phone_number as string | undefined
   if (!phone_number) redirect(safeCallback ? `/login?callbackUrl=${encodeURIComponent(safeCallback)}` : "/login")
   return (
-    <div
-      className="w-full max-w-sm sm:max-w-md md:max-w-lg 
-        bg-white rounded-xl px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 
-        py-6 sm:py-8 md:py-10 lg:py-12  
-        shadow-xs leading-10 flex flex-col
-        mx-auto"
-    >
-      <h1 className="text-lg sm:text-xl md:text-2xl font-bold mb-2 sm:mb-3 md:mb-4">
-        ورود به حساب کاربری
+    <div className="mx-auto w-full max-w-xl rounded-[32px] border border-white/70 bg-white px-6 py-9 shadow-[0_32px_100px_-45px_rgba(15,52,48,0.35)] sm:px-12 sm:py-12">
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800">
+        <HeartHandshake className="size-6" />
+      </span>
+      <span className="mt-7 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-800">
+        <ShieldCheck className="size-3.5" />
+        تأیید هویت امن
+      </span>
+      <h1 className="mt-4 text-2xl font-black tracking-tight text-neutral-900 sm:text-3xl">
+        کد ورود را وارد کنید
       </h1>
-      <p className="text-sm sm:text-base md:text-lg text-neutral-600 mb-4 sm:mb-6 md:mb-8">
-        کد {toPersianDigits("4")} رقمی که به شماره{" "}
-        {toPersianDigits(("98" + phone_number) as string)}+ ارسال شده را وارد
-        کنید.
+      <p className="mt-2 text-sm leading-7 text-neutral-500">
+        کد {toPersianDigits("4")} رقمی ارسال‌شده به شماره{" "}
+        <span dir="ltr" className="font-bold text-neutral-700">
+          +{toPersianDigits(("98" + phone_number) as string)}
+        </span>{" "}
+        را وارد کنید.
       </p>
-
-      <OtpForm />
+      <div className="mt-8">
+        <OtpForm />
+      </div>
+      <p className="mt-7 flex items-center justify-center gap-1.5 text-[11px] text-neutral-400">
+        <ArrowLeft className="size-3.5" />
+        کد را دریافت نکردید؟ پس از پایان زمان، ارسال مجدد را بزنید.
+      </p>
     </div>
   )
 }

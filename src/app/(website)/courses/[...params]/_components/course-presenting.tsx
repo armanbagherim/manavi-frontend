@@ -11,12 +11,16 @@ interface CoursePresentingProps {
   id?: string
   presenting_text: string
   presenting_url: string
+  has_presenting?: boolean
+  schedule_text?: string | null
 }
 
 export default function CoursePresenting({
   id,
   presenting_text,
   presenting_url,
+  has_presenting = false,
+  schedule_text,
 }: CoursePresentingProps) {
   const { status } = useSession()
   const router = useRouter()
@@ -24,7 +28,7 @@ export default function CoursePresenting({
   const searchParams = useSearchParams()
 
   // Return null if both presenting_text and presenting_url are empty/null
-  if (!presenting_text && !presenting_url) {
+  if (!has_presenting && !presenting_text && !presenting_url) {
     return null
   }
 
@@ -49,23 +53,16 @@ export default function CoursePresenting({
   return (
     <section
       id={id}
-      className="relative rounded-3xl border border-primary/15 bg-gradient-to-br from-white via-white to-primary/5 shadow-[0_24px_70px_-40px_rgba(14,180,141,0.45)] p-6 mb-8 lg:p-9"
+      className="relative mb-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 lg:p-8"
       style={{ scrollMarginTop: '112px' }}
     >
-      <div className="absolute -top-10 -right-6 size-48 rounded-full bg-primary/10 blur-3xl" />
-      <div className="relative pt-4 pb-6">
+      <div className="relative">
         <div className="flex items-center justify-between gap-3 mb-4">
-          <h3 className="text-xl lg:text-2xl font-bold text-neutral-900">
-            در حال برگزاری...
-          </h3>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-              <span className="relative inline-flex size-2 rounded-full bg-primary" />
-            </span>
-            اکنون
-          </span>
+          <h2 className="text-xl lg:text-2xl font-bold text-emerald-950">
+            ورود به جلسه آنلاین
+          </h2>
         </div>
+        {schedule_text && <p className="mb-4 text-base font-semibold leading-8 text-emerald-900">{schedule_text}</p>}
 
         {/* Presenting Text */}
         {presenting_text && (
@@ -77,15 +74,16 @@ export default function CoursePresenting({
 
 
         <div className="flex flex-col items-start justify-between gap-3 border-t border-neutral-100 pt-4 sm:flex-row sm:items-center">
-          <span className="text-[#1A1A1A] font-medium text-base">
-            برای حضور در جلسه کلیک کنید...
+          <span className="text-emerald-950 font-medium text-base">
+            برای شرکت در گفت‌وگو، از این دکمه وارد جلسه شوید.
           </span>
           <Button
             onClick={handleOpenPresenting}
+            disabled={status === "loading"}
             variant="default"
-            className="group relative h-10 w-full shrink-0 gap-2 rounded-full bg-gradient-to-l from-primary via-primary to-primary/85 px-6 text-sm font-extrabold text-white shadow-[0_18px_38px_-16px_rgba(14,180,141,0.85)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_45px_-16px_rgba(14,180,141,0.9)] active:translate-y-0 active:shadow-[0_12px_28px_-14px_rgba(14,180,141,0.85)] disabled:translate-y-0 disabled:opacity-60 sm:w-auto"
+            className="h-14 w-full shrink-0 gap-3 rounded-lg bg-emerald-900 px-8 text-base font-bold text-white hover:bg-emerald-950 focus-visible:ring-emerald-900 sm:w-auto"
           >
-            <span>حضور در جلسه</span>
+            <span>ورود به جلسه آنلاین</span>
             <ChevronLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
           </Button>
         </div>

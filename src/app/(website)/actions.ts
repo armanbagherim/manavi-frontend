@@ -57,6 +57,8 @@ interface LandingPageDto {
   hero_secondary_label: string
   hero_secondary_url: string
   hero_is_visible: boolean
+  hero_audio: string | null
+  introduction_text: string
   announcement: { message: string; link_label: string; link_url: string } | null
   statistics: LandingPageStatisticDto[]
   achievements: AchievementDto[]

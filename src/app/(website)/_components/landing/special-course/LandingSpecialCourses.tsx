@@ -62,7 +62,7 @@ export default function LandingSpecialCourse({
       dir="rtl"
       data-aos="fade-up"
     >
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h2 className="text-xl font-bold text-neutral-900 sm:text-2xl">
             {title}

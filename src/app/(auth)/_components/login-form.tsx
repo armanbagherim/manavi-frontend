@@ -18,6 +18,7 @@ import { loginAction } from "../login/action"
 import { toPersianDigits } from "@/components/ui/input"
 import { formatNumber } from "@/lib/utils"
 import { useTransition } from "react"
+import { ArrowLeft, Smartphone } from "lucide-react"
 
 // Function to convert Persian digits to English
 const persianToEnglish = (str: string): string => {
@@ -108,31 +109,29 @@ export default function LoginForm() {
 
   return (
     <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="flex-1 flex flex-col justify-between gap-4 sm:gap-6 md:gap-8"
-      >
-        <div className="my-4 sm:my-6 md:my-8">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-6">
           <FormField
             control={form.control}
             name="phoneNumber"
             render={({ field }) => (
-              <FormItem>
+              <FormItem className="space-y-2">
                 <FormControl>
-                  <div className="flex flex-row-reverse gap-x-1 sm:gap-x-2 items-center">
-                    <Button
-                      size={"icon"}
-                      variant={"ghost-fill"}
-                      className="rounded-md"
-                    >
-                      {formatNumber(98)}+
-                    </Button>
+                  <div className="flex h-14 items-center gap-3 rounded-2xl border border-neutral-200 bg-neutral-50/70 px-4 transition focus-within:border-emerald-600 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-600/10">
+                    <Smartphone className="size-5 shrink-0 text-emerald-700" />
+                    <span className="border-l border-neutral-200 pl-3 text-sm font-bold text-neutral-500" dir="ltr">
+                      +{formatNumber(98)}
+                    </span>
                     <Input
                       type="text"
                       maxLength={10}
-                      placeholder="شماره را بدون صفر وارد کنید"
+                      autoComplete="tel-national"
+                      inputMode="numeric"
+                      aria-label="شماره موبایل بدون صفر"
+                      placeholder="شماره موبایل"
                       value={field.value}
                       onChange={handlePhoneNumberChange}
+                      className="h-full border-0 bg-transparent px-0 text-left text-base font-bold tracking-wider shadow-none focus-visible:ring-0"
+                      dir="ltr"
                       onKeyDown={(e) => {
                         // Allow: backspace, delete, tab, escape, enter, and navigation keys
                         if (
@@ -205,33 +204,24 @@ export default function LoginForm() {
             )}
           />
 
-          <p className="text-xs sm:text-sm md:text-base mt-2 sm:mt-3 md:mt-4 text-center text-neutral-600">
-            پس از وارد کردن شماره یک کد ۴ رقمی برای شما پیامک خواهد شد.
+          <p className="text-xs leading-6 text-neutral-400">
+            شماره را بدون صفر وارد کنید؛ کد تأیید چهاررقمی برایتان پیامک می‌شود.
           </p>
-        </div>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 md:gap-4">
+        <div className="flex flex-col gap-3">
           <Button
-            className="md:flex-1 w-auto min-w-[50%] h-10 text-xs md:text-sm lg:h-12"
+            className="h-14 w-full rounded-2xl bg-emerald-800 text-sm font-bold text-white shadow-lg shadow-emerald-900/15 transition hover:bg-emerald-900"
             type="submit"
             disabled={isPending}
           >
-            {isPending ? "در حال ارسال..." : "ورود"}
+            {isPending ? "در حال ارسال کد..." : "دریافت کد ورود"}
+            {!isPending && <ArrowLeft className="size-4" />}
           </Button>
-          <Link href={"/"} className="flex-1">
-            <Button
-              className="flex-1 w-full h-10 text-xs md:text-sm lg:h-12"
-              variant={"outline"}
-              disabled={isPending}
-            >
-              انصراف
-            </Button>
-          </Link>
         </div>
 
         <div className="text-center">
           <Link
             href="/forgot-password"
-            className="text-info-300 text-xs sm:text-sm md:text-base hover:underline"
+            className="text-xs font-semibold text-neutral-500 transition hover:text-emerald-700"
           >
             رمز عبور خود را فراموش کرده اید؟
           </Link>

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
@@ -27,6 +27,21 @@ export default function DonationForm({
 
   const accessToken = sessionData?.accessToken as string | undefined
 
+  useEffect(() => {
+    const saved = sessionStorage.getItem("pending-donation")
+    if (!saved) return
+    try {
+      const values = JSON.parse(saved)
+      setAmount(values.amount ?? "")
+      setNote(values.note ?? "")
+      setCampaignId(values.campaignId ?? "")
+    } catch {
+      // Ignore invalid stale form state.
+    } finally {
+      sessionStorage.removeItem("pending-donation")
+    }
+  }, [])
+
   const handleSubmit = async () => {
     const numericAmount = Number(amount.toString().replace(/[^\d]/g, ""))
     if (!numericAmount || numericAmount < 1000) {
@@ -34,8 +49,11 @@ export default function DonationForm({
       return
     }
     if (!accessToken) {
-      toast.error("لطفاً ابتدا وارد حساب کاربری خود شوید")
-      router.push("/login")
+      sessionStorage.setItem(
+        "pending-donation",
+        JSON.stringify({ amount, note, campaignId })
+      )
+      router.push(`/login?callbackUrl=${encodeURIComponent("/support#donate")}`)
       return
     }
     setLoading(true)
