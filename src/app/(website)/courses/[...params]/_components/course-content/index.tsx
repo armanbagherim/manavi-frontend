@@ -53,7 +53,7 @@ const formatDuration = (seconds?: number | null): string | null => {
 }
 
 /** Premium tinted tile instead of oversized raw icons. */
-function getFileIcon(fileFormat?: string | null, file?: string | null) {
+function getFileIcon(fileFormat?: string | null, file?: string | null, hasAccess = false) {
   const format = (fileFormat || "").toLowerCase()
   const path = (file || "").toLowerCase()
 
@@ -69,7 +69,7 @@ function getFileIcon(fileFormat?: string | null, file?: string | null) {
   else if (/\.(mp4|webm|mov|mkv)$/.test(path)) kind = "video"
   else if (/\.pdf$/.test(path)) kind = "pdf"
   else if (/\.(png|jpg|jpeg|webp)$/.test(path)) kind = "image"
-  else if (!file) kind = "locked"
+  else if (!file) kind = hasAccess ? "unknown" : "locked"
 
   const config = {
     audio: {
@@ -301,7 +301,7 @@ export default function CourseContent({
                         className="group/episode rounded-xl px-2 py-2.5 transition-colors hover:bg-neutral-50/80 sm:px-3"
                       >
                         <div className="flex items-center gap-3">
-                          {getFileIcon(episode.file_format, episode.file)}
+                          {getFileIcon(episode.file_format, episode.file, has_access)}
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-[13px] font-bold text-neutral-800 sm:text-sm">
                               {episode.title}
@@ -317,6 +317,11 @@ export default function CourseContent({
                                 <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
                                   <Check className="size-3" strokeWidth={2.5} />
                                   خوانده شد
+                                </span>
+                              )}
+                              {has_access && !audioSrc && (
+                                <span className="text-[10px] text-neutral-400">
+                                  محتوای این جلسه هنوز بارگذاری نشده
                                 </span>
                               )}
                             </div>

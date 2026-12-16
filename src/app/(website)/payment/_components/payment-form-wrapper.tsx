@@ -2,9 +2,9 @@
 
 import React, { useTransition } from "react";
 import { PaymentSummarySection } from "./payment-summary-section";
-import { Separator } from "@/components/ui/separator";
 import { AddressInputSection } from "./address-input-section";
 import { PaymentDetailsSection } from "./payment-details.section";
+import BasketStatistic from "../../basket/_components/basket-statistic";
 import {
   usePaymentForm,
   PaymentFormValues,
@@ -106,42 +106,39 @@ export const PaymentFormWrapper: React.FC = () => {
     });
   };
 
-  const handleSubmit = () => {
-    form.handleSubmit(onSubmit)();
-  };
-
   if (isLoading || !isDataLoaded) {
     return (
-      <main className="container min-h-screen -mt-6 flex flex-col gap-4">
+      <main className="mx-auto min-h-screen w-full max-w-7xl px-4">
         <PaymentSummarySection />
-        <Separator className="bg-neutral-400" />
-        <div className="flex items-center justify-center py-20">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#0eb48d] mx-auto mb-4"></div>
-            <p className="text-gray-600">در حال بارگذاری اطلاعات...</p>
+        <div className="grid gap-6 py-5 lg:grid-cols-[minmax(0,1fr)_340px]" dir="rtl">
+          <div className="flex min-h-72 items-center justify-center rounded-2xl border bg-white">
+            <div className="text-center">
+              <div className="mx-auto mb-4 size-8 animate-spin rounded-full border-b-2 border-primary"></div>
+              <p className="text-sm text-neutral-600">در حال آماده‌سازی پرداخت...</p>
+            </div>
           </div>
+          <aside className="lg:sticky lg:top-24 lg:self-start"><BasketStatistic checkoutMode checkoutPending /></aside>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="container min-h-screen -mt-6 flex flex-col gap-4">
+    <main className="mx-auto min-h-screen w-full max-w-7xl px-4">
       <PaymentSummarySection />
-      <Separator className="bg-neutral-400" />
-
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <div className="flex flex-col gap-4">
-            {/* Only show address input section for physical items */}
-            {!isDigitalOnly && <AddressInputSection />}
-            <PaymentDetailsSection
-              isPending={isPending}
-              onSubmit={handleSubmit}
-            />
-          </div>
-        </form>
-      </Form>
+      <div className="grid items-start gap-6 py-5 lg:grid-cols-[minmax(0,1fr)_340px]" dir="rtl">
+        <section className="min-w-0">
+          <Form {...form}>
+            <form id="payment-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              {!isDigitalOnly && <AddressInputSection />}
+              <PaymentDetailsSection />
+            </form>
+          </Form>
+        </section>
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <BasketStatistic checkoutMode checkoutPending={isPending} />
+        </aside>
+      </div>
     </main>
   );
 };

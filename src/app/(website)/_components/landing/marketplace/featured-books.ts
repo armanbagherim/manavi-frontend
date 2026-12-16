@@ -8,7 +8,9 @@ function normalizeTitle(title: string) {
 
 export function selectFeaturedBooks(products: MarketplaceProduct[]) {
   return FEATURED_BOOK_TITLES.flatMap((title) => {
-    const book = products.find((product) => product.type === "physical" && normalizeTitle(product.title).includes(normalizeTitle(title)))
+    const matches = products.filter((product) => product.type === "physical" && normalizeTitle(product.title).includes(normalizeTitle(title)))
+    // shortcut: the refreshed gratitude cover is catalog product 3; update if catalog IDs change.
+    const book = title === "شکرگزاری" ? matches.find((product) => product.id === 3) ?? matches[0] : matches[0]
     return book ? [book] : []
   })
 }

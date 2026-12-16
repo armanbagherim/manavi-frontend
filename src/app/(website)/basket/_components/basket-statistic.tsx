@@ -8,7 +8,13 @@ import { toPersianDigits } from "@/components/ui/input"
 import { useRouter } from "next/navigation"
 import { useTransition } from "react"
 
-export default function BasketStatistic() {
+export default function BasketStatistic({
+  checkoutMode = false,
+  checkoutPending = false,
+}: {
+  checkoutMode?: boolean
+  checkoutPending?: boolean
+}) {
   const { data: basket } = useBasket()
   const addToBasketMutation = useAddToBasket()
   const [isPending, startTransition] = useTransition()
@@ -75,16 +81,30 @@ export default function BasketStatistic() {
 
         {/* Checkout Button */}
         <div className="px-1 pb-3">
-          <Button
-            className="h-12 w-full rounded-full text-sm font-extrabold"
-            onClick={() => startTransition(() => router.push("/payment"))}
-            disabled={isMutationPending}
-          >
-            <CreditCard className="w-4 h-4 ml-2" />
-            تکمیل خرید و پرداخت
-          </Button>
+          {checkoutMode ? (
+            <Button
+              type="submit"
+              form="payment-form"
+              className="h-12 w-full rounded-full text-sm font-extrabold"
+              disabled={checkoutPending}
+            >
+              {checkoutPending ? "در حال انتقال به درگاه..." : "پرداخت و رفتن به درگاه"}
+            </Button>
+          ) : (
+            <Button
+              className="h-12 w-full rounded-full text-sm font-extrabold"
+              onClick={() => startTransition(() => router.push("/payment"))}
+              disabled={isMutationPending}
+            >
+              <CreditCard className="w-4 h-4 ml-2" />
+              تکمیل خرید و پرداخت
+            </Button>
+          )}
         </div>
-        <p className="flex items-center justify-center gap-1.5 text-xs leading-6 text-neutral-400"><ShieldCheck className="size-4 text-primary" /> ورود به حساب برای تکمیل خرید لازم است</p>
+        <p className="flex items-center justify-center gap-1.5 text-xs leading-6 text-neutral-400">
+          <ShieldCheck className="size-4 text-primary" />
+          {checkoutMode ? "هزینه نهایی پس از انتخاب ارسال و تخفیف به‌روزرسانی می‌شود" : "ورود به حساب برای تکمیل خرید لازم است"}
+        </p>
       </CardContent>
     </Card>
   )

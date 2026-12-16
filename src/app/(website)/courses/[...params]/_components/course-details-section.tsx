@@ -9,6 +9,7 @@ import { BookOpenTextIcon, ListChecksIcon, Clock3, Layers, PlayCircle } from 'lu
 import { GraduationCapIcon } from 'lucide-react'
 import { formatNumber, formatPrice } from '@/lib/utils'
 import { QuantityControlButton } from "@/components/shared/quantity-control-button"
+import FreeCourseEnrollButton from "./free-course-enroll-button"
 
 type CourseLevel = NonNullable<CourseDetail["level"]>
 
@@ -205,7 +206,10 @@ export default function CourseDetailsSection({
                 دسترسی مادام‌العمر به همه جلسات
               </p>
             </div>
-            {!courseData.has_bought && (
+            {!courseData.has_bought && courseData.is_free && (
+              <FreeCourseEnrollButton courseId={courseData.id} />
+            )}
+            {!courseData.has_bought && !courseData.is_free && (
               <QuantityControlButton
                 itemId={courseData.id}
                 addButtonText="خرید دوره"
