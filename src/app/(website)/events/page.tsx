@@ -53,6 +53,7 @@ function EventCard({ event }: { event: Event }) {
   const typeLabel = EVENT_TYPE_LABELS[event.event_type] || event.event_type
   const isOnline = event.event_type !== "in_person"
   const isInPerson = event.event_type !== "online"
+  const imageUrl = event.image_url || event.image
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-neutral-200/70 bg-white shadow-[0_18px_50px_-40px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_30px_70px_-42px_rgba(14,180,141,0.45)]">
@@ -60,9 +61,9 @@ function EventCard({ event }: { event: Event }) {
         href={`/events/${event.id}`}
         className="relative block h-48 w-full overflow-hidden bg-neutral-100 sm:h-52"
       >
-        {event.image_url ? (
+        {imageUrl ? (
           <Image
-            src={event.image_url}
+            src={imageUrl}
             alt={event.title}
             fill
             className="object-cover transition duration-500 group-hover:scale-[1.04]"

@@ -98,6 +98,7 @@ export default async function EventDetailPage({
   const typeLabel = EVENT_TYPE_LABELS[event.event_type] || event.event_type
   const isOnline = event.event_type !== "in_person"
   const isInPerson = event.event_type !== "online"
+  const imageUrl = event.image_url || event.image
   const capacityPercent =
     event.capacity && event.capacity > 0
       ? Math.min(100, Math.round((event.registered_count / event.capacity) * 100))
@@ -113,10 +114,10 @@ export default async function EventDetailPage({
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex flex-col gap-5">
           <div className="relative h-60 w-full overflow-hidden rounded-[28px] border border-neutral-200/70 bg-neutral-100 shadow-[0_30px_80px_-50px_rgba(15,23,42,0.45)] sm:h-80">
-            {event.image_url ? (
+            {imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={event.image_url}
+                src={imageUrl}
                 alt={event.title}
                 className="size-full object-cover"
               />
