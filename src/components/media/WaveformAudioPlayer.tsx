@@ -117,6 +117,7 @@ export default function WaveformAudioPlayer({
   const [error, setError] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
+  const [playbackRate, setPlaybackRate] = useState(1)
   const [waveform, setWaveform] = useState<number[]>(PLACEHOLDER)
 
   const knownDuration =
@@ -130,6 +131,8 @@ export default function WaveformAudioPlayer({
     setError(false)
     setCurrentTime(0)
     setDuration(knownDuration)
+    setPlaybackRate(1)
+    if (audioRef.current) audioRef.current.playbackRate = 1
     peaksRequestedRef.current = false
 
     if (peaks?.length) {
@@ -175,6 +178,11 @@ export default function WaveformAudioPlayer({
     } catch {
       setError(true)
     }
+  }
+
+  const changePlaybackRate = (rate: number) => {
+    setPlaybackRate(rate)
+    if (audioRef.current) audioRef.current.playbackRate = rate
   }
 
   const progress = duration > 0 ? Math.min(1, currentTime / duration) : 0
@@ -248,6 +256,22 @@ export default function WaveformAudioPlayer({
           />
         </div>
         <span dir="ltr" className="shrink-0 text-[11px] tabular-nums text-neutral-500">{formatTime(currentTime)} / {formatTime(duration)}</span>
+      </div>
+      <div className="flex items-center justify-end gap-1" role="group" aria-label="سرعت پخش">
+        {[1, 1.5, 2].map((rate) => (
+          <button
+            key={rate}
+            type="button"
+            aria-pressed={playbackRate === rate}
+            onClick={() => changePlaybackRate(rate)}
+            className={cn(
+              "rounded-md px-2 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+              playbackRate === rate ? "bg-primary text-white" : "text-neutral-600 hover:bg-primary/10"
+            )}
+          >
+            {rate}×
+          </button>
+        ))}
       </div>
       {error && <span role="alert" className="inline-flex items-center gap-1 text-xs text-red-600"><AlertCircle className="size-4" /> پخش فایل ممکن نیست. لطفاً دوباره تلاش کنید.</span>}
     </div>

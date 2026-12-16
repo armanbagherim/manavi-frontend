@@ -258,7 +258,7 @@ export const AddressInputSection = (): JSX.Element | null => {
   if (!hasPhysicalItems) return null
 
   return (
-    <Card className="w-full bg-transparent rounded-2xl border border-accent p-3">
+    <Card className="w-full rounded-2xl border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
       <CardContent className="p-0">
         <div className="flex items-center justify-center pl-0 pr-2 py-1 w-full">
           <div className="flex flex-col items-end gap-5 pl-1 pr-0 py-2 flex-1 w-full">

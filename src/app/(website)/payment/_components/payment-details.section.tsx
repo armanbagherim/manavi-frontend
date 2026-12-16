@@ -20,15 +20,7 @@ import { cn, formatNumber } from "@/lib/utils"
 import { Separator } from "@/components/ui/separator"
 import { Input } from "@/components/ui/input"
 
-interface PaymentDetailsSectionProps {
-  isPending?: boolean
-  onSubmit?: () => void
-}
-
-export const PaymentDetailsSection = ({
-  isPending = false,
-  onSubmit,
-}: PaymentDetailsSectionProps): JSX.Element => {
+export const PaymentDetailsSection = (): JSX.Element => {
   const {
     form,
     paymentMethods,
@@ -172,7 +164,7 @@ export const PaymentDetailsSection = ({
   }
 
   return (
-    <Card className="w-full bg-transparent rounded-2xl border border-accent p-3">
+    <Card id="payment-details" className="w-full rounded-2xl border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
       <CardContent className="p-0">
         <div className="flex items-center justify-center pl-0 pr-2 py-1 w-full">
           <div className="flex flex-col items-end gap-5 pl-1 pr-0 py-2 flex-1 w-full">
@@ -442,19 +434,6 @@ export const PaymentDetailsSection = ({
                 </div>
               </section>
 
-              {onSubmit && (
-                <section className="flex justify-center w-full">
-                  <Button
-                    type="submit"
-                    className="w-80 rounded-xl"
-                    size={"lg"}
-                    disabled={isPending}
-                    onClick={onSubmit}
-                  >
-                    {isPending ? "در حال پردازش..." : "پرداخت"}
-                  </Button>
-                </section>
-              )}
             </div>
           </div>
         </div>

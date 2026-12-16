@@ -132,6 +132,7 @@ export async function getCourseDetailById(
   const response = await fetch(url, {
     method: "GET",
     headers,
+    cache: options?.cache ?? "no-store",
   })
 
   if (!response.ok) {

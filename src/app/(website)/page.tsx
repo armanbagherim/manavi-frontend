@@ -11,7 +11,6 @@ import LandingGratitudePreview from "./_components/landing/gratitude/LandingGrat
 import LandingSpecialCourses from "./_components/landing/special-course/LandingSpecialCourses"
 import LandingFeaturedBooks from "./_components/landing/marketplace/LandingFeaturedBooks"
 import LandingUserReview from "./_components/landing/user-review/LandingUserReview"
-import LandingSeminars from "./_components/landing/seminar/LandingSeminars"
 import LandingSupportOptions from "./_components/landing/support/LandingSupportOptions"
 import LandingBanners from "./_components/landing/LandingBanners"
 import LandingOnlineCourses from "./_components/landing/online-courses/LandingOnlineCourses"
@@ -74,7 +73,7 @@ export default async function Landing() {
       <LandingOnlineCourses courses={onlineCourses?.results ?? data.special_courses} />
       <LandingSpecialCourses courses={data.special_courses} />
       <LandingSessions discussions={data.discussions} />
-      <LandingSeminars seminars={data.seminars} seminar_banners={data.seminar_banners} title="جلسات آفلاین و همایش‌ها" />
+      {/* <LandingSeminars seminars={data.seminars} seminar_banners={data.seminar_banners} title="جلسات آفلاین و همایش‌ها" /> */}
       <LandingGratitudePreview posts={gratitudePosts ?? []} />
       <LandingUserReview
         reviews={data.reviews}

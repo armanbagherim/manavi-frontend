@@ -78,7 +78,7 @@ export default function DonationCampaigns({
               key={campaign.id}
               className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-neutral-200/70 bg-white shadow-[0_18px_50px_-42px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_30px_70px_-42px_rgba(14,180,141,0.45)]"
             >
-              <div className="relative h-40 w-full overflow-hidden bg-neutral-100">
+              <div className="relative aspect-square w-full overflow-hidden bg-neutral-100">
                 {imageSrc ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
