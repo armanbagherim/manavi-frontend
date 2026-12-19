@@ -40,16 +40,16 @@ export default function SpecialCourseCard({
       className={cn("block h-full", className)}
     >
       <article
-        className="flex h-full items-stretch overflow-hidden rounded-2xl border border-neutral-200/70 bg-white transition-colors hover:border-neutral-300"
+        className="flex h-full flex-col items-stretch overflow-hidden rounded-2xl border border-neutral-200/70 bg-white transition-colors hover:border-neutral-300 sm:flex-row"
         dir="rtl"
       >
-        <div className="relative w-[36%] shrink-0 overflow-hidden sm:w-[40%] lg:w-[42%]">
+        <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden sm:aspect-auto sm:w-[42%]">
           {course.image ? (
             <Image
               src={course.image}
               alt={course.title}
               fill
-              sizes="(min-width: 1024px) 420px, (min-width: 640px) 320px, 45vw"
+              sizes="(min-width: 640px) 420px, 100vw"
               loading="lazy"
               className="object-cover"
               priority={false}

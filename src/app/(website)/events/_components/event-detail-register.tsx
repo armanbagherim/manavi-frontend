@@ -22,7 +22,7 @@ export default function EventDetailRegister({ event }: { event: Event }) {
   const [error, setError] = useState(false)
   const [open, setOpen] = useState(false)
   const [createdTickets, setCreatedTickets] = useState<EventTicket[]>([])
-  const seatsEnabled = Boolean(event.seats_enabled) && event.my_ticket_status !== "active" && event.my_ticket_status !== "pending"
+  const seatsEnabled = Boolean(event.seats_enabled && event.total_seats) && event.my_ticket_status !== "active" && event.my_ticket_status !== "pending"
 
   const loadSeats = useCallback(async () => {
     setLoading(true)

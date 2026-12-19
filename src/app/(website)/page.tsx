@@ -4,7 +4,6 @@ import { fetchGratitudePosts } from "@/lib/api/community"
 import { getMarketplaceProductsList } from "./marketplace/data/marketplace"
 import { FEATURED_BOOK_TITLES, selectFeaturedBooks } from "./_components/landing/marketplace/featured-books"
 import LandingStats from "./_components/landing/Stats"
-import LandingHero from "./_components/landing/LandingHero"
 import LandingIntro from "./_components/landing/intro/LandingIntro"
 import LandingSessions from "./_components/landing/sessions/LandingSessions"
 import LandingGratitudePreview from "./_components/landing/gratitude/LandingGratitudePreview"
@@ -67,9 +66,8 @@ export default async function Landing() {
     <main className="homepage">
       <LandingBanners slider={slider} />
       <LandingFeaturedBooks books={featuredBooks ?? []} />
-      <LandingHero content={data} />
       <LandingIntro summary={introSummary} video={aboutUs?.about_video} />
-      <LandingSupportOptions />
+      <LandingSupportOptions content={data} />
       <LandingOnlineCourses courses={onlineCourses?.results ?? data.special_courses} />
       <LandingSpecialCourses courses={data.special_courses} />
       <LandingSessions discussions={data.discussions} />

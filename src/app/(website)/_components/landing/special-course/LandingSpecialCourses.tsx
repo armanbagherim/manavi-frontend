@@ -109,7 +109,7 @@ export default function LandingSpecialCourse({
           {courses.map((course) => (
             <CarouselItem
               key={course.id}
-              className="basis-[82%] sm:basis-[56%] lg:basis-[45%] xl:basis-[43%]"
+              className="basis-full sm:basis-1/2"
             >
               <SpecialCourseCard course={course} />
             </CarouselItem>

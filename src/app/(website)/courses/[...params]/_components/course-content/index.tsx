@@ -294,6 +294,25 @@ export default function CourseContent({
                       const extension = cleanPath.match(/\.[a-z0-9]+$/i)
                       return `${episode.title}${extension ? extension[0] : ""}`
                     })()
+                    // Questions attachments are PDFs etc.: they must not be
+                    // rendered as (broken) audio players. Voice episodes keep
+                    // the player; documents/videos get their own treatment.
+                    const ext = (
+                      episode.file_format ||
+                      audioSrc?.split("?")[0].split(".").pop() ||
+                      ""
+                    ).toLowerCase()
+                    const fileKind: "audio" | "video" | "file" = [
+                      "mp4",
+                      "webm",
+                      "mov",
+                      "mkv",
+                      "m4v",
+                    ].includes(ext)
+                      ? "video"
+                      : ["mp3", "wav", "m4a", "aac", "ogg", "flac", "opus"].includes(ext) || !ext
+                        ? "audio"
+                        : "file"
 
                     return (
                       <div
@@ -328,7 +347,7 @@ export default function CourseContent({
                           </div>
                         </div>
 
-                        {hasEpisodeAccess && (
+                        {hasEpisodeAccess && fileKind === "audio" && (
                           <div className="mt-2 flex items-center gap-2 rounded-xl border border-neutral-100 bg-neutral-50/60 p-2">
                             <WaveformAudioPlayer
                               src={audioSrc || ""}
@@ -344,6 +363,45 @@ export default function CourseContent({
                                 fileName={fileName}
                               />
                             )}
+                          </div>
+                        )}
+
+                        {hasEpisodeAccess && fileKind === "video" && (
+                          <div className="mt-2 flex flex-col gap-2 rounded-xl border border-neutral-100 bg-neutral-50/60 p-2">
+                            <video
+                              src={audioSrc || ""}
+                              controls
+                              preload="metadata"
+                              playsInline
+                              className="w-full rounded-lg"
+                              onEnded={() => markAsWatched(episode.id)}
+                            />
+                            {episode.is_downloadable && (
+                              <div className="flex justify-end">
+                                <EpisodeDownloadButton
+                                  episodeId={episode.id}
+                                  fileName={fileName}
+                                  label="دانلود فایل ویدیو"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {hasEpisodeAccess && fileKind === "file" && episode.is_downloadable && (
+                          <div className="mt-2 flex items-center gap-2 rounded-xl border border-neutral-100 bg-neutral-50/60 p-2">
+                            <p className="min-w-0 flex-1 truncate text-[11px] text-neutral-500">
+                              {fileName}
+                            </p>
+                            <EpisodeDownloadButton
+                              episodeId={episode.id}
+                              fileName={fileName}
+                              label={
+                                episode.title.includes("سوال")
+                                  ? "دانلود فایل سوالات"
+                                  : "دانلود فایل"
+                              }
+                            />
                           </div>
                         )}
 

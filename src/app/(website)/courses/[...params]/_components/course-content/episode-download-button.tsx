@@ -10,11 +10,13 @@ import { downloadEpisodeFile } from "@/lib/api/courses"
 interface EpisodeDownloadButtonProps {
   episodeId: number
   fileName?: string
+  label?: string
 }
 
 export default function EpisodeDownloadButton({
   episodeId,
   fileName,
+  label,
 }: EpisodeDownloadButtonProps) {
   const { data: session } = useSession()
   const [state, setState] = useState<"idle" | "loading" | "error">("idle")
@@ -43,10 +45,11 @@ export default function EpisodeDownloadButton({
       type="button"
       onClick={handleDownload}
       disabled={state === "loading"}
-      aria-label="دانلود جلسه"
-      title="دانلود جلسه"
+      aria-label={label ?? "دانلود جلسه"}
+      title={label ?? "دانلود جلسه"}
       className={cn(
         "group relative flex size-10 shrink-0 items-center justify-center rounded-full",
+        label && "h-11 w-auto gap-2 px-4 text-xs font-bold",
         "border border-primary/20 bg-primary/5 text-primary shadow-[0_10px_24px_-14px_rgba(14,180,141,0.7)]",
         "transition-colors duration-200 hover:border-primary/50 hover:bg-primary hover:text-white",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
@@ -59,6 +62,7 @@ export default function EpisodeDownloadButton({
       ) : (
         <Download className="size-[18px]" />
       )}
+      {label && !state.includes("loading") ? <span>{label}</span> : null}
       <span className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-white/60" />
     </button>
   )

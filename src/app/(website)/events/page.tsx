@@ -197,6 +197,9 @@ export default async function EventsPage() {
     { label: "همایش‌ها و رویدادها", isActive: true },
   ]
 
+  const heroEvent = events.find((event) => event.image_url || event.image)
+  const heroImageUrl = heroEvent ? heroEvent.image_url || heroEvent.image : null
+
   return (
     <main className="container min-h-dvh px-4 pb-16 sm:px-5 lg:px-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 pt-6">
@@ -205,6 +208,22 @@ export default async function EventsPage() {
       </div>
 
       <section className="relative mb-8 overflow-hidden rounded-[28px] border border-neutral-200/70 bg-gradient-to-br from-white via-white to-primary/5 px-5 py-8 animate-in fade-in slide-in-from-bottom-4 duration-700 motion-reduce:animate-none sm:px-10 sm:py-12">
+        {heroImageUrl && (
+          <>
+            <Image
+              src={heroImageUrl}
+              alt={heroEvent?.title ?? ""}
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 1280px"
+              className="object-cover"
+            />
+            <div
+              className="pointer-events-none absolute inset-0 bg-gradient-to-l from-white/95 via-white/70 to-white/15"
+              aria-hidden="true"
+            />
+          </>
+        )}
         <div
           className="pointer-events-none absolute -left-20 -top-24 size-64 rounded-full bg-primary/10 blur-3xl"
           aria-hidden="true"
