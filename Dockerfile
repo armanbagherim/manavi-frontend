@@ -10,7 +10,7 @@ COPY package.json package-lock.json ./
 RUN set -e \
     && ALPINE_VERSION="$(cut -d. -f1,2 /etc/alpine-release)" \
     && installed=0 \
-    && for ALPINE_MIRROR in "http://mirror-linux.runflare.com/alpine" "https://dl-cdn.alpinelinux.org/alpine"; do \
+    && for ALPINE_MIRROR in "https://dl-cdn.alpinelinux.org/alpine" "http://mirror-linux.runflare.com/alpine"; do \
          printf '%s\n' \
            "${ALPINE_MIRROR}/v${ALPINE_VERSION}/main" \
            "${ALPINE_MIRROR}/v${ALPINE_VERSION}/community" \
@@ -37,11 +37,14 @@ ENV PYTHON=/usr/bin/python3
 RUN set -e \
     && unset NPM_CONFIG_OMIT npm_config_omit HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy \
     && installed=0 \
-    && for i in 1 2 3 4 5; do \
-         echo "npm ci attempt $i"; \
-         npm ci --legacy-peer-deps --registry="https://mirror-npm.runflare.com" && installed=1 && break; \
-         echo "npm ci failed, retrying in $((i * 5))s..."; \
-         sleep $((i * 5)); \
+    && for REGISTRY in "https://mirror-npm.runflare.com" "https://registry.npmjs.org"; do \
+         for i in 1 2 3; do \
+           echo "npm ci attempt $i from ${REGISTRY}"; \
+           npm ci --legacy-peer-deps --registry="${REGISTRY}" && installed=1 && break; \
+           echo "npm ci failed, retrying in $((i * 5))s..."; \
+           sleep $((i * 5)); \
+         done; \
+         [ "$installed" -eq 1 ] && break; \
        done \
     && [ "$installed" -eq 1 ]
 
