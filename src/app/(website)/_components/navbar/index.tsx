@@ -17,7 +17,9 @@ export default async function Navbar({ isMainPage = false }: NavbarProps) {
 
   return (
     <nav className="sticky top-0 z-50 flex h-16 w-full items-center justify-between gap-3 rounded-2xl border border-white/70 bg-white/80 px-3 shadow-[0_18px_50px_-30px_rgba(15,23,42,0.35)] backdrop-blur-xl supports-[backdrop-filter]:bg-white/70">
-      <div className="flex min-w-0 items-center gap-2">
+      <MobileNavSheet isMainPage={isMainPage} />
+
+      <div className="flex min-w-0 items-center gap-2 max-lg:absolute max-lg:left-1/2 max-lg:top-1/2 max-lg:-translate-x-1/2 max-lg:-translate-y-1/2">
         <Link
           href="/"
           className="group flex shrink-0 items-center gap-2 rounded-xl px-1 py-1 transition-opacity hover:opacity-90"
@@ -63,7 +65,6 @@ export default async function Navbar({ isMainPage = false }: NavbarProps) {
             buttonClassName="h-10 rounded-xl bg-secondary px-4 text-[13px] font-bold text-neutral-900 hover:bg-secondary-700"
           />
         )}
-        <MobileNavSheet isMainPage={isMainPage} />
       </div>
     </nav>
   )
