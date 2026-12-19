@@ -5,7 +5,7 @@ const vm = require("node:vm")
 const React = require("react")
 const { renderToStaticMarkup } = require("react-dom/server")
 
-const source = fs.readFileSync("src/app/(website)/_components/landing/LandingHero.tsx", "utf8")
+const source = fs.readFileSync("src/app/(website)/_components/landing/support/LandingSupportOptions.tsx", "utf8")
 const context = {
   exports: {},
   require(name) {
@@ -29,12 +29,14 @@ const content = {
 const render = value => renderToStaticMarkup(React.createElement(Prayer, { content: value }))
 const textOnly = render(content)
 assert.ok(textOnly.includes("Prayer"))
-assert.ok(!textOnly.includes("unsafe"))
-assert.ok(!textOnly.includes("Description"))
+assert.ok(textOnly.includes("Description"))
+assert.ok(!textOnly.includes("<script>"))
 assert.ok(!textOnly.includes("<audio"))
 assert.ok(render({ ...content, hero_audio: "/prayer.mp3" }).includes('src="/prayer.mp3"'))
-assert.equal(render({ ...content, hero_is_visible: false }), "")
+const fallback = render({ ...content, hero_audio: "/prayer.mp3", hero_is_visible: false })
+assert.ok(fallback.includes("حمایت مالی"))
+assert.ok(!fallback.includes("/prayer.mp3"))
 const layout = fs.readFileSync("src/app/layout.tsx", "utf8")
 assert.ok(!layout.includes("SplashScreen"))
 assert.ok(!layout.includes("splash-screen"))
-console.log("Prayer title-only rendering, optional audio, hidden state and splash removal: passed")
+console.log("Prayer excerpt rendering, optional audio, fallback cards and splash removal: passed")
