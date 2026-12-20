@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Image from "next/image"
 import { notFound } from "next/navigation"
 import { Breadcrumb } from "@/components/ui/breadcrumb"
 import { BackButton } from "@/components/shared"
@@ -98,7 +99,7 @@ export default async function EventDetailPage({
   const typeLabel = EVENT_TYPE_LABELS[event.event_type] || event.event_type
   const isOnline = event.event_type !== "in_person"
   const isInPerson = event.event_type !== "online"
-  const imageUrl = event.image_url || event.image
+  const imageUrl = event.image_url || event.image || "/assets/event-placeholder.svg"
   const capacityPercent =
     event.capacity && event.capacity > 0
       ? Math.min(100, Math.round((event.registered_count / event.capacity) * 100))
@@ -114,20 +115,13 @@ export default async function EventDetailPage({
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex flex-col gap-5">
           <div className="relative h-60 w-full overflow-hidden rounded-[28px] border border-neutral-200/70 bg-neutral-100 shadow-[0_30px_80px_-50px_rgba(15,23,42,0.45)] sm:h-80">
-            {imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={imageUrl}
-                alt={event.title}
-                className="size-full object-cover"
-              />
-            ) : (
-              <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary-800 via-primary-700 to-primary">
-                <span className="text-6xl font-extrabold text-white/80">
-                  {event.title.slice(0, 1)}
-                </span>
-              </div>
-            )}
+            <Image
+              src={imageUrl}
+              alt={event.title}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 75vw"
+            />
             <div
               className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-neutral-950/60 to-transparent"
               aria-hidden="true"

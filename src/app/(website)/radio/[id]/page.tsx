@@ -18,7 +18,7 @@ export default async function RadioPostPage({ params }: { params: Promise<{ id: 
       <article id="text" className="mt-6 scroll-mt-24 overflow-hidden rounded-3xl border border-neutral-200/70 bg-white p-5 shadow-[0_24px_70px_-40px_rgba(14,180,141,0.3)] sm:p-8">
         {post.cover && <div className="relative mb-6 aspect-[2/1] overflow-hidden rounded-2xl bg-neutral-100"><Image src={post.cover} alt={post.title} fill sizes="(max-width: 768px) 100vw, 1100px" className="object-cover" /></div>}
         <h1 className="text-2xl font-extrabold leading-10 text-neutral-900 sm:text-3xl">{post.title}</h1>
-        <div className="prose mt-6 max-w-none text-right leading-8 text-neutral-700" dangerouslySetInnerHTML={{ __html: post.content }} />
+        <div className="prose mt-6 max-w-none whitespace-pre-line text-right leading-8 text-neutral-700" dangerouslySetInnerHTML={{ __html: post.content }} />
       </article>
       <section id="audio" className="mt-6 scroll-mt-24 rounded-3xl border border-neutral-200/70 bg-white p-5 sm:p-8">
         <h2 className="flex items-center gap-2 text-xl font-extrabold text-neutral-900"><Headphones className="size-5 text-primary" /> فایل‌های صوتی</h2>

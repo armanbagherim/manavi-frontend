@@ -24,6 +24,7 @@ export async function GET(request: NextRequest) {
   }
 
   const allowed = new Set<string>()
+  allowed.add("c223346.parspack.net")
   const apiBase = process.env.NEXT_PUBLIC_API_V1 || process.env.API_V1
   if (apiBase) {
     try {
@@ -36,6 +37,16 @@ export async function GET(request: NextRequest) {
   allowed.add("127.0.0.1:8000")
   if (process.env.MEDIA_PROXY_ALLOWED_HOST) {
     allowed.add(process.env.MEDIA_PROXY_ALLOWED_HOST)
+  }
+  // Media served from object storage (e.g. ParsPack S3) lives on another
+  // host; allow it when the endpoint is known from server env.
+  for (const value of [process.env.AWS_S3_ENDPOINT_URL, process.env.MEDIA_URL]) {
+    if (!value) continue
+    try {
+      allowed.add(new URL(value).host)
+    } catch {
+      // ignore malformed env value
+    }
   }
 
   if (!allowed.has(target.host)) {

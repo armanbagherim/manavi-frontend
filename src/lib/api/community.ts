@@ -3,6 +3,7 @@ import type {
   Donation,
   DonationCampaign,
   Event,
+  EventPageHero,
   EventTicket,
   GratitudeCategory,
   GratitudePost,
@@ -351,6 +352,20 @@ export async function fetchEventSeats(eventId: number, accessToken?: string): Pr
   })
   if (!response.ok) await handleError(response, "خطا در دریافت وضعیت صندلی‌ها")
   return response.json()
+}
+
+/** Admin-managed hero banner for the events page. Null when unset (caller falls back to defaults). */
+export async function fetchEventPageHero(accessToken?: string): Promise<EventPageHero | null> {
+  try {
+    const response = await fetch(`${BASE_URL}/community/event-page-hero/`, {
+      headers: buildHeaders(accessToken),
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as EventPageHero;
+  } catch {
+    return null;
+  }
 }
 
 export async function fetchEvents(accessToken?: string): Promise<Event[]> {

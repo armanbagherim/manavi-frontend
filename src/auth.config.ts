@@ -53,8 +53,9 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
       ...token,
       accessToken: tokens.access,
       refreshToken: tokens.refresh ?? token.refreshToken,
+      // exp is an absolute unix timestamp (seconds), not a duration.
       accessTokenExpires: decodedToken.exp
-        ? Date.now() + decodedToken.exp * 1000
+        ? decodedToken.exp * 1000
         : Date.now() + 60 * 60 * 1000,
     };
   } catch {
@@ -68,7 +69,8 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
 export const authConfig: NextAuthConfig = {
   session: {
     strategy: "jwt",
-    maxAge: 15 * 24 * 60 * 60, // 15 days
+    // Long-lived session: don't sign users out mid-task.
+    maxAge: 10 * 365 * 24 * 60 * 60, // ~10 years
   },
   providers: [
     CredentialsProvider({

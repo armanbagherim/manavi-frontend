@@ -25,9 +25,9 @@ export default function LandingSessions({ discussions }: { discussions: Course[]
           ))}
         </CarouselContent>
         {discussions.length > 1 && <div className="homepage-banner-controls mt-4">
-          <CarouselPrevious className="static size-11 translate-y-0" aria-label="گفت‌وگوی قبلی" />
+          <CarouselPrevious className="static size-11 translate-y-0 [&>svg]:rotate-180" aria-label="گفت‌وگوی قبلی" />
           <CarouselPagination className="mt-0" />
-          <CarouselNext className="static size-11 translate-y-0" aria-label="گفت‌وگوی بعدی" />
+          <CarouselNext className="static size-11 translate-y-0 [&>svg]:rotate-180" aria-label="گفت‌وگوی بعدی" />
         </div>}
       </Carousel>
     </section>

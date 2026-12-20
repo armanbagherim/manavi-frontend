@@ -15,39 +15,32 @@ export default function LandingSupportOptions({ content }: { content?: PrayerCon
     content?.hero_is_visible && (content.hero_description || content.hero_audio)
   )
 
-  if (showPrayer && content) {
-    const text = content.hero_description || content.hero_subtitle || content.hero_heading
-    return (
-      <section className="homepage-support-options" dir="rtl" aria-labelledby="support-options-title">
-        <div className="homepage-container">
-          <h2 id="support-options-title">{content.hero_heading || "همراهی با شکرگزاری"}</h2>
-          {content.hero_subtitle && (
-            <p className="homepage-support-lead">{content.hero_subtitle}</p>
-          )}
-          <div className="homepage-support-grid">
-            <article>
-              <div className="homepage-support-heading"><BookOpenText aria-hidden="true" /><h3>متن دعا</h3></div>
-              <p className="whitespace-pre-line">{text}</p>
-            </article>
-            <article>
-              <div className="homepage-support-heading"><AudioLines aria-hidden="true" /><h3>شنیدن دعا</h3></div>
-              {content.hero_audio ? (
-                <WaveformAudioPlayer src={content.hero_audio} title={content.hero_heading} />
-              ) : (
-                <p>فایل صوتی این بخش به‌زودی اضافه می‌شود.</p>
-              )}
-            </article>
-          </div>
-        </div>
-      </section>
-    )
-  }
-
   return (
     <section className="homepage-support-options" dir="rtl" aria-labelledby="support-options-title">
       <div className="homepage-container">
         <h2 id="support-options-title">همراهی با طریق شکرگزاری</h2>
         <p className="homepage-support-lead">با مشارکت در کمپین‌ها یا حمایت مالی، همراه این مسیر باشید.</p>
+
+        {showPrayer && content && (
+          <article className="mb-6 grid items-center gap-6 rounded-2xl bg-white p-6 text-right md:grid-cols-2 md:p-8" aria-label={content.hero_heading}>
+            <div className="min-w-0">
+              <div className="homepage-support-heading mb-3"><BookOpenText aria-hidden="true" /><h3>{content.hero_heading || "دعای شکرگزاری"}</h3></div>
+              {content.hero_subtitle && <p className="mb-3 font-semibold text-neutral-800">{content.hero_subtitle}</p>}
+              {content.hero_description && (
+                <p className="whitespace-pre-line leading-8 text-neutral-600">{content.hero_description}</p>
+              )}
+            </div>
+            <div className="min-w-0">
+              <div className="homepage-support-heading mb-3"><AudioLines aria-hidden="true" /><h3>شنیدن دعا</h3></div>
+              {content.hero_audio ? (
+                <WaveformAudioPlayer src={content.hero_audio} title={content.hero_heading} />
+              ) : (
+                <p className="text-sm text-neutral-400">فایل صوتی این بخش به‌زودی اضافه می‌شود.</p>
+              )}
+            </div>
+          </article>
+        )}
+
         <div className="homepage-support-grid">
           <article>
             <div className="homepage-support-heading"><HeartHandshake aria-hidden="true" /><h3>کمپین‌های حمایتی</h3></div>

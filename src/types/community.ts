@@ -108,6 +108,15 @@ export interface DonationCampaign {
   is_active: boolean
 }
 
+export interface EventPageHero {
+  id: number
+  title: string
+  description: string
+  image: string | null
+  image_url: string | null
+  is_visible: boolean
+}
+
 export type EventType = "online" | "in_person" | "hybrid"
 
 export interface Event {

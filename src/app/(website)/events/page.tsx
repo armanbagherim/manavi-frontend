@@ -1,7 +1,7 @@
 import { Breadcrumb } from "@/components/ui/breadcrumb"
 import { BackButton } from "@/components/shared"
 import { auth } from "@/auth"
-import { fetchEvents } from "@/lib/api/community"
+import { fetchEventPageHero, fetchEvents } from "@/lib/api/community"
 import { routes } from "@/constants/routes"
 import EventRegisterButton from "./_components/event-register-button"
 import type { Event } from "@/types/community"
@@ -53,7 +53,7 @@ function EventCard({ event }: { event: Event }) {
   const typeLabel = EVENT_TYPE_LABELS[event.event_type] || event.event_type
   const isOnline = event.event_type !== "in_person"
   const isInPerson = event.event_type !== "online"
-  const imageUrl = event.image_url || event.image
+  const imageUrl = event.image_url || event.image || "/assets/event-placeholder.svg"
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-neutral-200/70 bg-white shadow-[0_18px_50px_-40px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_30px_70px_-42px_rgba(14,180,141,0.45)]">
@@ -61,21 +61,13 @@ function EventCard({ event }: { event: Event }) {
         href={`/events/${event.id}`}
         className="relative block h-48 w-full overflow-hidden bg-neutral-100 sm:h-52"
       >
-        {imageUrl ? (
-          <Image
-            src={imageUrl}
-            alt={event.title}
-            fill
-            className="object-cover transition duration-500 group-hover:scale-[1.04]"
-            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          />
-        ) : (
-          <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary-800 via-primary-700 to-primary">
-            <span className="text-5xl font-extrabold text-white/80">
-              {event.title.slice(0, 1)}
-            </span>
-          </div>
-        )}
+        <Image
+          src={imageUrl}
+          alt={event.title}
+          fill
+          className="object-cover transition duration-500 group-hover:scale-[1.04]"
+          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
 
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-neutral-950/70 to-transparent"
@@ -185,6 +177,7 @@ export default async function EventsPage() {
   const accessToken = session?.accessToken as string | undefined
 
   let events: Event[] = []
+  const pageHero = await fetchEventPageHero(accessToken)
   let error = false
   try {
     events = await fetchEvents(accessToken)
@@ -198,7 +191,7 @@ export default async function EventsPage() {
   ]
 
   const heroEvent = events.find((event) => event.image_url || event.image)
-  const heroImageUrl = heroEvent ? heroEvent.image_url || heroEvent.image : null
+  const heroImageUrl = pageHero?.image_url || pageHero?.image || heroEvent?.image_url || heroEvent?.image
 
   return (
     <main className="container min-h-dvh px-4 pb-16 sm:px-5 lg:px-6">
@@ -241,11 +234,10 @@ export default async function EventsPage() {
 
           <div className="flex flex-col gap-3">
             <h1 className="max-w-2xl text-2xl font-extrabold leading-snug tracking-tight text-neutral-900 sm:text-4xl">
-              هم‌نوا شوید؛ در لحظه‌هایی که کنار هم می‌سازیم
+              {pageHero?.title || "هم‌نوا شوید؛ در لحظه‌هایی که کنار هم می‌سازیم"}
             </h1>
             <p className="max-w-2xl text-sm leading-7 text-neutral-500 sm:text-base">
-              در همایش‌ها و رویدادهای طریق شکرگزاری شرکت کنید. برای رویدادهای
-              رایگان ثبت‌نام کنید و برای رویدادهای پولی بلیت خریداری نمایید.
+              {pageHero?.description || "در همایش‌ها و رویدادهای طریق شکرگزاری شرکت کنید. برای رویدادهای رایگان ثبت‌نام کنید و برای رویدادهای پولی بلیت خریداری نمایید."}
             </p>
           </div>
 
