@@ -25,9 +25,10 @@ RUN set -e \
        done \
     && [ "$installed" -eq 1 ]
 
+# Use the public npm registry directly. The previous mirror returned HTTP 402
+# (out of credit), wasting a full retry cycle before every build.
 RUN npm config set fetch-retries 5 \
- && npm config set registry https://mirror-npm.runflare.com \
- && npm config set replace-registry-host always \
+ && npm config set registry https://registry.npmjs.org \
  && npm config set fetch-retry-factor 2 \
  && npm config set fetch-retry-mintimeout 10000 \
  && npm config set fetch-retry-maxtimeout 60000
@@ -37,14 +38,11 @@ ENV PYTHON=/usr/bin/python3
 RUN set -e \
     && unset NPM_CONFIG_OMIT npm_config_omit HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy \
     && installed=0 \
-    && for REGISTRY in "https://mirror-npm.runflare.com" "https://registry.npmjs.org"; do \
-         for i in 1 2 3; do \
-           echo "npm ci attempt $i from ${REGISTRY}"; \
-           npm ci --legacy-peer-deps --registry="${REGISTRY}" && installed=1 && break; \
-           echo "npm ci failed, retrying in $((i * 5))s..."; \
-           sleep $((i * 5)); \
-         done; \
-         [ "$installed" -eq 1 ] && break; \
+    && for i in 1 2 3; do \
+         echo "npm ci attempt $i"; \
+         npm ci --legacy-peer-deps --registry="https://registry.npmjs.org" && installed=1 && break; \
+         echo "npm ci failed, retrying in $((i * 5))s..."; \
+         sleep $((i * 5)); \
        done \
     && [ "$installed" -eq 1 ]
 
