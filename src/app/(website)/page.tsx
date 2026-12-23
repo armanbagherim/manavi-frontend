@@ -11,6 +11,7 @@ import LandingSpecialCourses from "./_components/landing/special-course/LandingS
 import LandingFeaturedBooks from "./_components/landing/marketplace/LandingFeaturedBooks"
 import LandingUserReview from "./_components/landing/user-review/LandingUserReview"
 import LandingSupportOptions from "./_components/landing/support/LandingSupportOptions"
+import LandingPrayerExcerpt from "./_components/landing/support/LandingPrayerExcerpt"
 import LandingBanners from "./_components/landing/LandingBanners"
 import LandingOnlineCourses from "./_components/landing/online-courses/LandingOnlineCourses"
 import { getCoursesList } from "./courses/data/courses"
@@ -66,8 +67,9 @@ export default async function Landing() {
     <main className="homepage">
       <LandingBanners slider={slider} />
       <LandingFeaturedBooks books={featuredBooks ?? []} />
+      <LandingPrayerExcerpt content={data} />
       <LandingIntro summary={introSummary} video={aboutUs?.about_video} />
-      <LandingSupportOptions content={data} />
+      <LandingSupportOptions />
       <LandingOnlineCourses courses={onlineCourses?.results ?? data.special_courses} />
       <LandingSpecialCourses courses={data.special_courses} />
       <LandingSessions discussions={data.discussions} />

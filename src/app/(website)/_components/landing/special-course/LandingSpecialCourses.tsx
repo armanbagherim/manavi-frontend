@@ -1,6 +1,5 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -8,12 +7,12 @@ import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  type CarouselApi,
+  CarouselPagination,
 } from "@/components/ui/carousel"
 import type { Course } from "@/types/course"
 import SpecialCourseCard from "./SpecialCourseCard"
 import routes from "@/constants/routes"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft } from "lucide-react"
 
 type LandingSpecialCourseProps = {
   courses: Course[]
@@ -30,25 +29,6 @@ export default function LandingSpecialCourse({
   ctaText = "مشاهده همه",
   className,
 }: LandingSpecialCourseProps) {
-  const [api, setApi] = useState<CarouselApi | null>(null)
-  const [canScrollPrev, setCanScrollPrev] = useState(false)
-  const [canScrollNext, setCanScrollNext] = useState(false)
-
-  useEffect(() => {
-    if (!api) return
-    const update = () => {
-      setCanScrollPrev(api.canScrollPrev())
-      setCanScrollNext(api.canScrollNext())
-    }
-    update()
-    api.on("select", update)
-    api.on("reInit", update)
-    return () => {
-      api.off("select", update)
-      api.off("reInit", update)
-    }
-  }, [api])
-
   if (!courses?.length) return null
 
   const categorySlug = courses[0]?.category?.slug
@@ -73,28 +53,6 @@ export default function LandingSpecialCourse({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-9 rounded-full border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"
-            onClick={() => api?.scrollPrev()}
-            disabled={!canScrollPrev}
-            aria-label="قبلی"
-          >
-            <ChevronRight className="size-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-9 rounded-full border border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"
-            onClick={() => api?.scrollNext()}
-            disabled={!canScrollNext}
-            aria-label="بعدی"
-          >
-            <ChevronLeft className="size-4" />
-          </Button>
           <Button asChild variant="black" className="h-9 rounded-xl px-3.5 text-sm">
             <Link href={ctaHref}>
               {ctaText}
@@ -104,7 +62,7 @@ export default function LandingSpecialCourse({
         </div>
       </div>
 
-      <Carousel opts={{ align: "start" }} setApi={setApi} className="w-full">
+      <Carousel opts={{ align: "start" }} className="w-full">
         <CarouselContent>
           {courses.map((course) => (
             <CarouselItem
@@ -115,6 +73,7 @@ export default function LandingSpecialCourse({
             </CarouselItem>
           ))}
         </CarouselContent>
+        <CarouselPagination />
       </Carousel>
     </section>
   )

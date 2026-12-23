@@ -3,7 +3,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import type { Course } from "@/types/course"
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, CarouselPagination } from "@/components/ui/carousel"
+import { Carousel, CarouselContent, CarouselItem, CarouselPagination } from "@/components/ui/carousel"
 import { SectionHeader } from "../intro/SectionHeader"
 
 export default function LandingSessions({ discussions }: { discussions: Course[] }) {
@@ -25,9 +25,7 @@ export default function LandingSessions({ discussions }: { discussions: Course[]
           ))}
         </CarouselContent>
         {discussions.length > 1 && <div className="homepage-banner-controls mt-4">
-          <CarouselPrevious className="static size-11 translate-y-0 [&>svg]:rotate-180" aria-label="گفت‌وگوی قبلی" />
           <CarouselPagination className="mt-0" />
-          <CarouselNext className="static size-11 translate-y-0 [&>svg]:rotate-180" aria-label="گفت‌وگوی بعدی" />
         </div>}
       </Carousel>
     </section>
