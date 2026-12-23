@@ -200,25 +200,25 @@ export default async function EventsPage() {
         <BackButton useStoredPath={true} fallbackPath="/" variant="link" />
       </div>
 
-      <section className="relative mb-8 overflow-hidden rounded-[28px] border border-neutral-200/70 bg-gradient-to-br from-white via-white to-primary/5 px-5 py-8 animate-in fade-in slide-in-from-bottom-4 duration-700 motion-reduce:animate-none sm:px-10 sm:py-12">
+      <section className="relative mb-8 flex min-h-[360px] items-center overflow-hidden rounded-[28px] border border-neutral-200/70 bg-neutral-900 px-5 py-8 animate-in fade-in slide-in-from-bottom-4 duration-700 motion-reduce:animate-none sm:px-10 sm:py-12">
         {heroImageUrl && (
           <>
             <Image
               src={heroImageUrl}
-              alt={heroEvent?.title ?? ""}
+              alt=""
               fill
               priority
               sizes="(max-width: 768px) 100vw, 1280px"
               className="object-cover"
             />
             <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-l from-white/95 via-white/70 to-white/15"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-l from-neutral-950/85 via-neutral-950/55 to-neutral-950/20"
               aria-hidden="true"
             />
           </>
         )}
         <div
-          className="pointer-events-none absolute -left-20 -top-24 size-64 rounded-full bg-primary/10 blur-3xl"
+          className="pointer-events-none absolute -left-20 -top-24 size-64 rounded-full bg-primary/20 blur-3xl"
           aria-hidden="true"
         />
         <div
@@ -226,17 +226,17 @@ export default async function EventsPage() {
           aria-hidden="true"
         />
 
-        <div className="relative flex flex-col gap-5">
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-bold text-primary">
+        <div className="relative z-10 flex w-full flex-col gap-5">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-black/25 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
             <CalendarDays className="size-3.5" />
             همایش‌ها و رویدادها
           </span>
 
           <div className="flex flex-col gap-3">
-            <h1 className="max-w-2xl text-2xl font-extrabold leading-snug tracking-tight text-neutral-900 sm:text-4xl">
+            <h1 className="max-w-2xl text-2xl font-extrabold leading-snug tracking-tight text-white sm:text-4xl">
               {pageHero?.title || "هم‌نوا شوید؛ در لحظه‌هایی که کنار هم می‌سازیم"}
             </h1>
-            <p className="max-w-2xl text-sm leading-7 text-neutral-500 sm:text-base">
+            <p className="max-w-2xl text-sm leading-7 text-white/85 sm:text-base">
               {pageHero?.description || "در همایش‌ها و رویدادهای طریق شکرگزاری شرکت کنید. برای رویدادهای رایگان ثبت‌نام کنید و برای رویدادهای پولی بلیت خریداری نمایید."}
             </p>
           </div>
@@ -245,11 +245,11 @@ export default async function EventsPage() {
             <Link href="/profile/events" className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary/90">
               <Ticket className="size-4" /> رویدادهای من
             </Link>
-            <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/80 px-3 py-1.5 text-[11px] font-bold text-neutral-600 backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm">
               <Ticket className="size-3.5 text-primary" />
               {events.length.toLocaleString("fa-IR")} رویداد فعال
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/80 px-3 py-1.5 text-[11px] font-bold text-neutral-600 backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm">
               <Video className="size-3.5 text-primary" />
               حضوری و آنلاین
             </span>
