@@ -22,7 +22,6 @@ function loadComponent(path) {
   return context.exports.default
 }
 
-const Prayer = loadComponent("src/app/(website)/_components/landing/support/LandingPrayerExcerpt.tsx")
 const SupportOptions = loadComponent("src/app/(website)/_components/landing/support/LandingSupportOptions.tsx")
 const content = {
   hero_heading: "Prayer",
@@ -31,23 +30,22 @@ const content = {
   hero_is_visible: true,
   hero_audio: null,
 }
-const render = value => renderToStaticMarkup(React.createElement(Prayer, { content: value }))
+const render = value => renderToStaticMarkup(React.createElement(SupportOptions, { content: value }))
 const textOnly = render(content)
+assert.ok(textOnly.includes("همراهی با طریق شکرگزاری"))
 assert.ok(textOnly.includes("Prayer"))
 assert.ok(textOnly.includes("Description"))
 assert.ok(!textOnly.includes("<script>"))
 assert.ok(!textOnly.includes("<audio"))
 assert.ok(render({ ...content, hero_audio: "/prayer.mp3" }).includes('src="/prayer.mp3"'))
 assert.ok(textOnly.includes("whitespace-pre-line"))
-const support = renderToStaticMarkup(React.createElement(SupportOptions))
-assert.ok(support.includes("کمپین‌های حمایتی"))
-assert.ok(support.includes("حمایت مالی"))
+assert.ok(textOnly.includes("md:grid-cols-2"))
+assert.ok(!textOnly.includes("کمپین‌های حمایتی"))
 const hidden = render({ ...content, hero_audio: "/prayer.mp3", hero_is_visible: false })
-assert.ok(!hidden.includes("Prayer"))
-assert.ok(!hidden.includes("/prayer.mp3"))
+assert.equal(hidden, "")
 const page = fs.readFileSync("src/app/(website)/page.tsx", "utf8")
-assert.ok(page.indexOf("<LandingPrayerExcerpt") < page.indexOf("<LandingIntro"))
+assert.ok(page.indexOf("<LandingSupportOptions") < page.indexOf("<LandingIntro"))
 const layout = fs.readFileSync("src/app/layout.tsx", "utf8")
 assert.ok(!layout.includes("SplashScreen"))
 assert.ok(!layout.includes("splash-screen"))
-console.log("Prayer card placement/rendering, optional audio, separate support cards and splash removal: passed")
+console.log("Support prayer card layout, editable text/audio, placement and splash removal: passed")
