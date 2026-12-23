@@ -58,6 +58,10 @@ interface LandingPageDto {
   hero_secondary_url: string
   hero_is_visible: boolean
   hero_audio: string | null
+  support_heading: string
+  support_description: string
+  support_audio: string | null
+  support_is_visible: boolean
   introduction_text: string
   announcement: { message: string; link_label: string; link_url: string } | null
   statistics: LandingPageStatisticDto[]

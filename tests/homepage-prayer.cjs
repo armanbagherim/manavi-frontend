@@ -23,29 +23,40 @@ function loadComponent(path) {
 }
 
 const SupportOptions = loadComponent("src/app/(website)/_components/landing/support/LandingSupportOptions.tsx")
-const content = {
+const Prayer = loadComponent("src/app/(website)/_components/landing/support/LandingPrayerExcerpt.tsx")
+const supportContent = {
+  support_heading: "Support",
+  support_description: "Independent text",
+  support_is_visible: true,
+  support_audio: null,
+}
+const prayerContent = {
   hero_heading: "Prayer",
   hero_subtitle: "Description",
   hero_description: "<script>unsafe</script>",
   hero_is_visible: true,
   hero_audio: null,
 }
-const render = value => renderToStaticMarkup(React.createElement(SupportOptions, { content: value }))
-const textOnly = render(content)
-assert.ok(textOnly.includes("همراهی با طریق شکرگزاری"))
-assert.ok(textOnly.includes("Prayer"))
-assert.ok(textOnly.includes("Description"))
-assert.ok(!textOnly.includes("<script>"))
-assert.ok(!textOnly.includes("<audio"))
-assert.ok(render({ ...content, hero_audio: "/prayer.mp3" }).includes('src="/prayer.mp3"'))
-assert.ok(textOnly.includes("whitespace-pre-line"))
-assert.ok(textOnly.includes("md:grid-cols-2"))
-assert.ok(!textOnly.includes("کمپین‌های حمایتی"))
-const hidden = render({ ...content, hero_audio: "/prayer.mp3", hero_is_visible: false })
+const renderSupport = value => renderToStaticMarkup(React.createElement(SupportOptions, { content: value }))
+const renderPrayer = value => renderToStaticMarkup(React.createElement(Prayer, { content: value }))
+const support = renderSupport(supportContent)
+const prayer = renderPrayer(prayerContent)
+assert.ok(support.includes("همراهی با طریق شکرگزاری"))
+assert.ok(support.includes("Support"))
+assert.ok(support.includes("Independent text"))
+assert.ok(prayer.includes("Prayer"))
+assert.ok(prayer.includes("Description"))
+assert.ok(!prayer.includes("<script>"))
+assert.ok(!prayer.includes("<audio"))
+assert.ok(renderPrayer({ ...prayerContent, hero_audio: "/prayer.mp3" }).includes('src="/prayer.mp3"'))
+assert.ok(support.includes("md:grid-cols-2"))
+assert.ok(!support.includes("Prayer"))
+const hidden = renderSupport({ ...supportContent, support_is_visible: false })
 assert.equal(hidden, "")
 const page = fs.readFileSync("src/app/(website)/page.tsx", "utf8")
-assert.ok(page.indexOf("<LandingSupportOptions") < page.indexOf("<LandingIntro"))
+assert.ok(page.indexOf("<LandingPrayerExcerpt") < page.indexOf("<LandingIntro"))
+assert.ok(page.indexOf("<LandingIntro") < page.indexOf("<LandingSupportOptions"))
 const layout = fs.readFileSync("src/app/layout.tsx", "utf8")
 assert.ok(!layout.includes("SplashScreen"))
 assert.ok(!layout.includes("splash-screen"))
-console.log("Support prayer card layout, editable text/audio, placement and splash removal: passed")
+console.log("Independent prayer and support cards, editable support content, placement: passed")
