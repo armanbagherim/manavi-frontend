@@ -20,6 +20,7 @@ type LandingSpecialCourseProps = {
   description?: string
   ctaText?: string
   className?: string
+  ctaHref?: string
 }
 
 export default function LandingSpecialCourse({
@@ -28,13 +29,14 @@ export default function LandingSpecialCourse({
   description = "مسیرهای آموزشی کاربردی برای تقویت مهارت و دانش",
   ctaText = "مشاهده همه",
   className,
+  ctaHref,
 }: LandingSpecialCourseProps) {
   if (!courses?.length) return null
 
   const categorySlug = courses[0]?.category?.slug
-  const ctaHref = categorySlug
+  const resolvedCtaHref = ctaHref ?? (categorySlug
     ? routes.course.categoryDetail.replace("{slug}", categorySlug)
-    : routes.course.list
+    : routes.course.list)
 
   return (
     <section
@@ -54,7 +56,7 @@ export default function LandingSpecialCourse({
 
         <div className="flex shrink-0 items-center gap-2">
           <Button asChild variant="black" className="h-9 rounded-xl px-3.5 text-sm">
-            <Link href={ctaHref}>
+            <Link href={resolvedCtaHref}>
               {ctaText}
               <ChevronLeft className="size-4" />
             </Link>

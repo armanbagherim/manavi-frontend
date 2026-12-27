@@ -15,10 +15,11 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 
 type OurGoalsProps = {
   goals: Banner[]
+  fallbackImage?: string | null
   className?: string
 }
 
-export default function OurGoals({ goals, className }: OurGoalsProps) {
+export default function OurGoals({ goals, className, fallbackImage }: OurGoalsProps) {
   const [api, setApi] = useState<CarouselApi | null>(null)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
@@ -52,7 +53,7 @@ export default function OurGoals({ goals, className }: OurGoalsProps) {
             اهداف معنوی ما
           </h2>
 
-          <div className="flex shrink-0 items-center gap-2">
+          {goals.length > 1 && <div className="flex shrink-0 items-center gap-2">
             <Button
               type="button"
               variant="ghost"
@@ -75,21 +76,21 @@ export default function OurGoals({ goals, className }: OurGoalsProps) {
             >
               <ChevronLeft className="size-4" />
             </Button>
-          </div>
+          </div>}
         </div>
 
-        <Carousel opts={{ align: "start" }} setApi={setApi} className="w-full">
+        {goals.length === 1 ? <OurGoalCard goal={goals[0]} fallbackImage={fallbackImage} preferFallbackImage /> : <Carousel opts={{ align: "start" }} setApi={setApi} className="w-full">
           <CarouselContent>
-            {goals.map((goal) => (
+            {goals.map((goal, index) => (
               <CarouselItem
                 key={goal.id}
-                className="basis-[86%] sm:basis-[62%] lg:basis-[48%]"
+                className="basis-[94%] lg:basis-[86%]"
               >
-                <OurGoalCard goal={goal} />
+                <OurGoalCard goal={goal} fallbackImage={fallbackImage} preferFallbackImage={index === 0} />
               </CarouselItem>
             ))}
           </CarouselContent>
-        </Carousel>
+        </Carousel>}
       </div>
     </section>
   )

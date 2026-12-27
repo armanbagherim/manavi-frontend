@@ -7,11 +7,14 @@ import SessionActions from "./_components/session-actions"
 import { sessionScheduleLabel, sessionTypeLabel } from "./_components/session-utils"
 import type { OnlineSession } from "@/types/community"
 import { CalendarDays, Clock, Users, Video } from "lucide-react"
+import { getHomepageSections } from "@/app/(website)/actions"
+import { DAILY_CONVERSATION_COURSE_IDS, fetchCuratedCourses } from "@/lib/landing-course-sections"
+import CourseCard from "@/app/(website)/courses/_components/course-card"
 
 export const metadata = {
-  title: "جلسات آنلاین صبحگاهی و عصرگاهی",
+  title: "گفتگوهای روزانه آنلاین",
   description:
-    "ثبت‌نام رایگان در جلسات آنلاین صبحگاهی و عصرگاهی طریق شکرگزاری با علیرضا عبدی.",
+    "ثبت‌نام رایگان در گفتگوهای روزانه آنلاین طریق شکرگزاری با علیرضا عبدی.",
 }
 
 const TYPE_STYLES: Record<string, string> = {
@@ -80,7 +83,14 @@ export default async function SessionsPage() {
   const accessToken = session?.accessToken as string | undefined
 
   let sessions: OnlineSession[] = []
+  let dailyCourses = [] as Awaited<ReturnType<typeof fetchCuratedCourses>>
   let error = false
+  try {
+    const sections = await getHomepageSections()
+    dailyCourses = sections.sections.find((item) => item.key === "daily_conversations")?.courses ?? []
+  } catch {
+    dailyCourses = await fetchCuratedCourses(DAILY_CONVERSATION_COURSE_IDS, ["کارگاه شکرگزاری", "گفتگوی صبحگاهی", "گفتگوی عصرگاهی", "مدرسه معنوی"])
+  }
   try {
     sessions = await fetchSessions(accessToken)
   } catch {
@@ -95,7 +105,7 @@ export default async function SessionsPage() {
 
   const breadcrumbItems = [
     { label: "خانه", href: routes.home },
-    { label: "جلسات آنلاین", isActive: true },
+    { label: "گفتگوهای روزانه آنلاین", isActive: true },
   ]
 
   return (
@@ -107,14 +117,24 @@ export default async function SessionsPage() {
 
       <div className="mb-10 flex flex-col gap-3">
         <h1 className="text-2xl font-extrabold text-neutral-900 sm:text-3xl">
-          جلسات آنلاین صبحگاهی و عصرگاهی
+          گفتگوهای روزانه آنلاین
         </h1>
         <p className="max-w-2xl text-sm leading-7 text-neutral-600">
-          در جلسات آنلاین طریق شکرگزاری شرکت کنید. ثبت‌نام کاملاً رایگان است و
-          لینک جلسه پس از ثبت‌نام در اختیار شما قرار می‌گیرد.
+          در برنامه‌های صبح و عصر، کارگاه‌های شکرگزاری و مدرسه معنوی همراه شوید. برای زمان و روش حضور، جزئیات هر برنامه را ببینید.
         </p>
       </div>
 
+      {dailyCourses.length > 0 && (
+        <section className="mb-10 flex flex-col gap-4" aria-labelledby="daily-course-heading">
+          <div>
+            <h2 id="daily-course-heading" className="text-xl font-bold text-neutral-900">گفت‌وگوها و کارگاه‌های روزانه</h2>
+            <p className="mt-1 text-sm leading-7 text-neutral-600">محتوای واقعی منتشرشده در سامانه؛ برای دیدن توضیحات هر برنامه، آن را باز کنید.</p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {dailyCourses.map((course) => <CourseCard key={course.id} course={course} badgeText="گفتگوی روزانه" />)}
+          </div>
+        </section>
+      )}
       {error ? (
         <div className="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-6 py-10 text-center text-sm text-neutral-500">
           خطا در بارگذاری جلسات. لطفاً دوباره تلاش کنید.
@@ -127,7 +147,7 @@ export default async function SessionsPage() {
         <div className="flex flex-col gap-10">
           {morning.length > 0 && (
             <section className="flex flex-col gap-4">
-              <h2 className="text-xl font-bold text-neutral-900">جلسات صبحگاهی</h2>
+              <h2 className="text-xl font-bold text-neutral-900">گفتگوهای صبحگاهی</h2>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {morning.map((s) => (
                   <SessionCard key={s.id} session={s} />
@@ -138,7 +158,7 @@ export default async function SessionsPage() {
 
           {evening.length > 0 && (
             <section className="flex flex-col gap-4">
-              <h2 className="text-xl font-bold text-neutral-900">جلسات عصرگاهی</h2>
+              <h2 className="text-xl font-bold text-neutral-900">گفتگوهای عصرگاهی</h2>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {evening.map((s) => (
                   <SessionCard key={s.id} session={s} />
@@ -149,7 +169,7 @@ export default async function SessionsPage() {
 
           {other.length > 0 && (
             <section className="flex flex-col gap-4">
-              <h2 className="text-xl font-bold text-neutral-900">سایر جلسات</h2>
+              <h2 className="text-xl font-bold text-neutral-900">دیگر برنامه‌ها</h2>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {other.map((s) => (
                   <SessionCard key={s.id} session={s} />

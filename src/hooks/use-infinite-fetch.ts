@@ -40,6 +40,7 @@ export const usePaginatedData = <T>(
         `${initialPath}${pageParamSeparator}page=${pageParam}`,
         options
       )
+      if (!res.ok) throw new Error(`Request failed: ${res.status}`)
       return res.json()
     },
     initialPageParam: 1,

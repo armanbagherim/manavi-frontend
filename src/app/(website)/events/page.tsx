@@ -7,6 +7,9 @@ import EventRegisterButton from "./_components/event-register-button"
 import type { Event } from "@/types/community"
 import Image from "next/image"
 import Link from "next/link"
+import { getHomepageSections } from "@/app/(website)/actions"
+import { fetchCuratedCourses, CONFERENCE_COURSE_IDS } from "@/lib/landing-course-sections"
+import CourseCard from "@/app/(website)/courses/_components/course-card"
 import {
   CalendarDays,
   CalendarX2,
@@ -178,6 +181,13 @@ export default async function EventsPage() {
 
   let events: Event[] = []
   const pageHero = await fetchEventPageHero(accessToken)
+  let faithCourse = null as Awaited<ReturnType<typeof fetchCuratedCourses>>[number] | null
+  try {
+    const sections = await getHomepageSections()
+    faithCourse = sections.sections.find((item) => item.key === "events_courses")?.courses.find((course) => course.id === 15) ?? null
+  } catch {
+    faithCourse = (await fetchCuratedCourses(CONFERENCE_COURSE_IDS, ["قدرت ایمان", "شکرگزاری و ایمان"]))[0] ?? null
+  }
   let error = false
   try {
     events = await fetchEvents(accessToken)
@@ -256,6 +266,16 @@ export default async function EventsPage() {
           </div>
         </div>
       </section>
+
+      {faithCourse && (
+        <section className="mb-8 flex flex-col gap-4" aria-labelledby="faith-course-heading">
+          <div>
+            <h2 id="faith-course-heading" className="text-xl font-bold text-neutral-900">آموزه ویژه شکرگزاری و ایمان</h2>
+            <p className="mt-1 text-sm leading-7 text-neutral-600">این دوره از فهرست همایش‌ها جداست و اطلاعات و دسترسی آن از کاتالوگ اصلی دریافت می‌شود.</p>
+          </div>
+          <div className="max-w-3xl"><CourseCard course={faithCourse} badgeText="آموزه همایش · رایگان" /></div>
+        </section>
+      )}
 
       {error ? (
         <div className="flex flex-col items-center gap-4 rounded-[28px] border border-dashed border-red-200 bg-red-50/40 px-6 py-14 text-center">

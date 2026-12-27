@@ -3,7 +3,7 @@ import { BackButton } from "@/components/shared";
 import CourseFilter from "./_components/course-filter";
 import CoursesList from "./_components/courses-list";
 import CourseSearchSort from "./_components/course-search-sort";
-import { getInitialCourses } from "@/app/(website)/courses/data/courses";
+import { getInitialCourses } from "@/app/(website)/courses/data/catalog-server";
 import { CourseFilters } from "@/types/course";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";

@@ -1,4 +1,5 @@
 const nextConfig = {
+  ...(process.env.NODE_ENV === "development" && process.env.APP_DOWNLOAD_PREVIEW_DIST === "true" ? { distDir: ".next-download-preview" } : {}),
   eslint: {
     // Allow production builds to successfully complete even if there are ESLint errors
     ignoreDuringBuilds: true,

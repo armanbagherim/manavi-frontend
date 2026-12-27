@@ -6,11 +6,11 @@ import type { Course } from "@/types/course"
 import { Carousel, CarouselContent, CarouselItem, CarouselPagination } from "@/components/ui/carousel"
 import { SectionHeader } from "../intro/SectionHeader"
 
-export default function LandingSessions({ discussions }: { discussions: Course[] }) {
+export default function LandingSessions({ discussions, title }: { discussions: Course[]; title?: string }) {
   if (!discussions.length) return null
   return (
     <section className="container" dir="rtl" aria-label="گفت‌وگوهای روزانه">
-      <SectionHeader title="گفت‌وگوهای روزانه" description="گفت‌وگوها و کارگاه‌های شکرگزاری؛ همراه با آرشیو فایل‌های صوتی." href={`/courses/categories/${discussions[0].category.slug}`} ctaLabel="همه گفت‌وگوها" />
+      <SectionHeader title={title ?? "گفتگوهای روزانه آنلاین"} description="کارگاه‌های شکرگزاری، گفت‌وگوهای صبح و عصر و مدرسه معنوی؛ همه در یک‌جا." href="/sessions" ctaLabel="ورود به بخش گفتگوها" />
       <Carousel opts={{ align: "start", direction: "rtl" }} aria-label="گفت‌وگوهای روزانه">
         <CarouselContent>
           {discussions.map((discussion) => (
@@ -19,7 +19,7 @@ export default function LandingSessions({ discussions }: { discussions: Course[]
                 {discussion.image && <div className="homepage-discussion-image"><Image src={discussion.image} alt={discussion.title} fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" className="object-contain" /></div>}
                 <h3>{discussion.title}</h3>
                 {discussion.sub_title && <p>{discussion.sub_title}</p>}
-                <Link href={`/courses/${discussion.id}/${discussion.slug}`} className="homepage-action">مشاهده گفت‌وگو و آرشیو ←</Link>
+                <Link href={`/courses/${discussion.id}/${discussion.slug}`} className="homepage-action">مشاهده دوره ←</Link>
               </article>
             </CarouselItem>
           ))}

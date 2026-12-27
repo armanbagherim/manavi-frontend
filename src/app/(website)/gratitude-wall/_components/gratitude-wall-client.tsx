@@ -1,5 +1,7 @@
 "use client"
 
+import { publicName } from "@/lib/public-name"
+
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
@@ -166,12 +168,12 @@ function ReplySection({
                   className="flex gap-2.5 rounded-2xl bg-neutral-50/80 px-3 py-2.5"
                 >
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-extrabold text-primary-800 shadow-sm">
-                    {reply.user_name?.trim().charAt(0) || "ش"}
+                    {publicName(reply.user_name).charAt(0) || "ش"}
                   </span>
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <div className="flex flex-wrap items-baseline gap-x-2">
                       <span className="text-[11px] font-extrabold text-neutral-800">
-                        {reply.user_name}
+                        {publicName(reply.user_name)}
                       </span>
                       {reply.created_at && (
                         <span className="text-[10px] text-neutral-400">
@@ -261,7 +263,8 @@ function GratitudeCard({
 
   const isLiked = post.my_reaction === "like"
   const isDisliked = post.my_reaction === "dislike"
-  const unknownAuthor = !post.user_name || post.user_name.trim() === ""
+  const authorName = publicName(post.user_name, "")
+  const unknownAuthor = authorName === ""
 
   return (
     <article className={cn(
@@ -275,12 +278,12 @@ function GratitudeCard({
             {post.is_anonymous || unknownAuthor ? (
               <UserRound className="size-5" />
             ) : (
-              post.user_name.trim().charAt(0)
+              publicName(post.user_name).charAt(0)
             )}
           </div>
           <div className="flex min-w-0 flex-col gap-0.5">
             <span className="truncate text-sm font-extrabold text-neutral-900">
-              {unknownAuthor ? "همراه طریق شکرگزاری" : post.user_name}
+              {unknownAuthor ? "همراه طریق شکرگزاری" : authorName}
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] text-neutral-400">
               <CalendarDays className="size-3" />

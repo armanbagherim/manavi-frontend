@@ -1,4 +1,5 @@
 import { getSessionId } from "@/lib/client-cookies"
+import { publicName, safeGratitudePost, safeGratitudeReply, safeUserReview } from "@/lib/public-name"
 import type {
   Donation,
   DonationCampaign,
@@ -148,9 +149,9 @@ export async function fetchGratitudePostsPage(
   if (!response.ok) await handleError(response, "خطا در بارگذاری دیوار شکرگزاری")
   const data = await response.json()
   if (Array.isArray(data)) {
-    return { count: data.length, next: null, previous: null, results: data }
+    return { count: data.length, next: null, previous: null, results: (data as GratitudePost[]).map(safeGratitudePost) }
   }
-  const results = Array.isArray(data?.results) ? data.results : []
+  const results = Array.isArray(data?.results) ? (data.results as GratitudePost[]).map(safeGratitudePost) : []
   return {
     count: typeof data?.count === "number" ? data.count : results.length,
     next: data?.next ?? null,
@@ -180,7 +181,8 @@ export async function createGratitudePost(
   if (data.text) formData.append("text", data.text)
   if (data.audio) formData.append("audio", data.audio)
   if (data.is_anonymous) formData.append("is_anonymous", "true")
-  if (data.display_name) formData.append("display_name", data.display_name)
+  const alias = publicName(data.display_name, "")
+  if (data.is_anonymous && alias) formData.append("display_name", alias)
   if (data.category) formData.append("category", data.category)
 
   const response = await fetch(`${BASE_URL}/community/gratitude-wall/create/`, {
@@ -232,7 +234,7 @@ export async function fetchGratitudeReplies(
     }
   )
   if (!response.ok) await handleError(response, "خطا در بارگذاری پاسخ‌ها")
-  return unwrapList<GratitudeReply>(response)
+  return (await unwrapList<GratitudeReply>(response)).map(safeGratitudeReply)
 }
 
 export async function createGratitudeReply(
@@ -249,7 +251,7 @@ export async function createGratitudeReply(
     }
   )
   if (!response.ok) await handleError(response, "خطا در ارسال پاسخ")
-  return response.json()
+  return safeGratitudeReply(await response.json() as GratitudeReply)
 }
 
 // ---------- User Reviews ----------
@@ -270,7 +272,8 @@ export async function submitUserReview(
   const formData = new FormData()
   formData.append("title", data.title)
   formData.append("description", data.description)
-  if (data.alias) formData.append("alias", data.alias)
+  const alias = publicName(data.alias, "")
+  if (alias) formData.append("alias", alias)
   if (data.image) formData.append("image", data.image)
   if (data.video) formData.append("video", data.video)
   if (data.voice) formData.append("voice", data.voice)
@@ -291,7 +294,7 @@ export async function fetchUserReviewDetail(
     cache: "no-store",
   })
   if (!response.ok) await handleError(response, "خطا در بارگذاری تجربه")
-  return response.json()
+  return safeUserReview(await response.json() as UserReviewDetail)
 }
 
 // ---------- Donations ----------

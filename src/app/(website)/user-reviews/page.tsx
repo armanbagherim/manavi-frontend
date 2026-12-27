@@ -10,8 +10,8 @@ import { getSelectorsByUserAgent } from "react-device-detect"
 import { BookOpenText, PenLine, Quote, Sparkles } from "lucide-react"
 
 export const metadata = {
-  title: "نظرات کاربران | طریق شکرگزاری",
-  description: "تجربه‌ها و نظرات همنوایان از مسیر شکرگزاری.",
+  title: "تجربیات همراهان و هم‌مسیران | طریق شکرگزاری",
+  description: "تجربه‌ها و روایت‌های همراهان و هم‌مسیران از مسیر شکرگزاری.",
 }
 
 export default async function UserReviewsPage() {
@@ -39,7 +39,7 @@ export default async function UserReviewsPage() {
         <div className="overflow-hidden rounded-[28px] border border-neutral-200/70 bg-neutral-100 shadow-[0_30px_80px_-50px_rgba(15,23,42,0.45)]">
           <Image
             src={heroSrc}
-            alt="تجربه‌های همنوایان طریق شکرگزاری"
+            alt="تجربیات همراهان و هم‌مسیران طریق شکرگزاری"
             width={1600}
             height={700}
             priority
@@ -75,7 +75,7 @@ export default async function UserReviewsPage() {
               نظرات کاربران
             </span>
             <h1 className="text-2xl font-extrabold leading-snug tracking-tight text-neutral-900 sm:text-4xl">
-              تجربه‌های همنوایان
+              تجربیات همراهان و هم‌مسیران
             </h1>
             <p className="text-sm leading-7 text-neutral-500 sm:text-base">
               روایت‌های واقعی همراهان طریق شکرگزاری؛ از تغییرهای کوچک روزانه تا

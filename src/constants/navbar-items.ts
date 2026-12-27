@@ -32,12 +32,12 @@ export const NAVBAR_ITEMS: NavbarItem[] = [
         href: "/courses/paths",
         description: "مسیرهای پیشنهادی برای شروع",
       },
-      {
-        title: "جلسات آنلاین",
-        href: "/sessions",
-        description: "جلسات صبحگاهی و عصرگاهی",
-      },
     ],
+  },
+  {
+    id: 7,
+    title: "گفتگوهای روزانه آنلاین",
+    href: "/sessions",
   },
   {
     id: 3,

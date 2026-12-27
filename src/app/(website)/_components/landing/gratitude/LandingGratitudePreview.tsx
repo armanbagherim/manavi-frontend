@@ -1,3 +1,4 @@
+import { publicName } from "@/lib/public-name"
 import Link from "next/link"
 import { cn, formatNumber } from "@/lib/utils"
 import { WaveformAudioPlayer } from "@/components/media"
@@ -59,7 +60,7 @@ export default function LandingGratitudePreview({
         <div className="overflow-hidden rounded-[28px] border border-[#cbbba5] bg-[#d9cbb8] px-5 py-8 shadow-[inset_0_2px_20px_rgba(90,66,46,0.12)] sm:px-8 sm:py-10" style={wallTexture}>
           <div className="grid auto-rows-[8px] grid-cols-1 items-start gap-x-7 gap-y-7 md:grid-cols-2 xl:grid-cols-3">
           {items.map((post) => {
-            const initial = post.user_name?.trim().charAt(0) || "ش"
+            const initial = publicName(post.user_name).charAt(0) || "ش"
 
             return (
               <MasonryNote key={post.id} postId={post.id}>
@@ -72,7 +73,7 @@ export default function LandingGratitudePreview({
                   </span>
                   <div className="flex min-w-0 flex-col">
                     <span className="truncate text-sm font-bold text-neutral-900">
-                      {post.user_name}
+                      {publicName(post.user_name, post.is_anonymous ? "کاربر ناشناس" : "کاربر")}
                     </span>
                     <span className="text-[11px] text-neutral-400">
                       {formatDate(post.created_at)}

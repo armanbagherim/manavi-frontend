@@ -1,3 +1,4 @@
+import { publicName } from "@/lib/public-name"
 import { Heart, Mic } from "lucide-react";
 import type { MyGratitudePost } from "../../_lib/profile-data";
 import { toPersianDigits } from "@/components/ui/input";
@@ -46,7 +47,7 @@ export function GratitudeList({ posts }: { posts: MyGratitudePost[] }) {
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-bold text-neutral-900">
-                  {post.user_name}
+                  {publicName(post.user_name, post.is_anonymous ? "کاربر ناشناس" : "کاربر")}
                 </span>
                 <span className="text-xs text-neutral-500">
                   {formatDate(post.created_at)}

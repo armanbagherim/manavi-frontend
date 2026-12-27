@@ -19,7 +19,7 @@ const quickLinks: FooterLink[] = [
 ]
 
 const communityLinks: FooterLink[] = [
-  { label: "جلسات آنلاین", href: routes.sessions },
+  { label: "گفتگوهای روزانه آنلاین", href: routes.sessions },
   { label: "دیوار شکرگزاری", href: routes.gratitudeWall },
   { label: "همایش ها", href: routes.events },
   { label: "دستاوردهای شما", href: routes.userReviews.list },

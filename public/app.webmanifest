@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "\u0637\u0631\u06cc\u0642 \u0634\u06a9\u0631\u06af\u0632\u0627\u0631\u06cc",
+  "short_name": "\u0634\u06a9\u0631\u06af\u0632\u0627\u0631\u06cc",
+  "description": "\u0628\u0631\u0646\u0627\u0645\u0647 \u0631\u0633\u0645\u06cc \u0622\u0645\u0648\u0632\u0634 \u0648 \u0647\u0645\u0631\u0627\u0647\u06cc \u0637\u0631\u06cc\u0642 \u0634\u06a9\u0631\u06af\u0632\u0627\u0631\u06cc",
+  "lang": "fa-IR",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#237b60",
+  "icons": [
+    { "src": "/app-pwa-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-pwa-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

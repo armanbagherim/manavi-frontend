@@ -10,7 +10,8 @@ import {
 const NEXT_PUBLIC_API_V1 = process.env.NEXT_PUBLIC_API_V1
 
 export async function getCoursesList(
-  filters: CourseFilters = {}
+  filters: CourseFilters = {},
+  sessionIdOverride?: string
 ): Promise<CourseListResponse> {
   const searchParams = new URLSearchParams()
 
@@ -38,7 +39,7 @@ export async function getCoursesList(
     headers.Authorization = `Bearer ${session.accessToken}`
   }
 
-  const sessionId = getSessionId()
+  const sessionId = sessionIdOverride || getSessionId()
   if (sessionId) {
     headers["x-session-id"] = sessionId
   }
@@ -54,12 +55,6 @@ export async function getCoursesList(
   }
 
   return response.json()
-}
-
-export async function getInitialCourses(
-  filters: CourseFilters = {}
-): Promise<CourseListResponse> {
-  return getCoursesList({ ...filters, page: 1 })
 }
 
 export async function getCourseDetail(slug: string): Promise<CourseDetail> {

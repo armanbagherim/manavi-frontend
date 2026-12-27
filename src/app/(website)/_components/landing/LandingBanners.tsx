@@ -11,7 +11,7 @@ export default function LandingBanners({ slider }: { slider: HomeSlider | null }
 
   useEffect(() => {
     if (!api || !slider?.auto_play || slides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const interval = window.setInterval(() => api.scrollNext(), Math.max(slider.auto_play_interval * 1000, 1000))
+    const interval = window.setInterval(() => api.scrollNext(), Math.min(600000, Math.max(slider.auto_play_interval, 1000)))
     return () => window.clearInterval(interval)
   }, [api, slider?.auto_play, slider?.auto_play_interval, slides.length])
 
@@ -33,30 +33,44 @@ export default function LandingBanners({ slider }: { slider: HomeSlider | null }
         }}
       >
         <CarouselContent className="homepage-banner-track">
-          {slides.map((slide, index) => (
-            <CarouselItem key={slide.id} className="homepage-banner-slide">
-              <article className="homepage-banner" aria-label={slide.title}>
-                <div
-                  className="homepage-banner-grid"
-                  style={{ backgroundImage: `url("${slide.image}")` }}
-                >
+          {slides.map((slide, index) => {
+            const isLeadSlide = index === 0 && slide.id === 2 && slide.title.trim() === "هم‌مسیر شویم، تا جهانی زیباتر بسازیم"
+            const title = isLeadSlide ? "هم‌مسیر شویم، تا جهانی زیباتر بسازیم" : slide.title
+            const description = isLeadSlide
+              ? "گاهی یک دیدار، یک گفت‌وگو، یک تجربه مشترک، آغاز فصلی بزرگ در زندگی است.\nبیش از پنج سال است که هر صبح و عصر، بی‌وقفه، با برنامه‌های آنلاین و رایگان در کنار شماییم؛ تا در هم‌افزایی با یکدیگر، مسیر آگاهی، رشد و شکوفایی را تجربه کنیم."
+              : slide.description
+
+            return (
+              <CarouselItem key={slide.id} className="homepage-banner-slide">
+                <article className="homepage-banner" aria-label={title}>
                   <div
-                    className="homepage-banner-image"
+                    className="homepage-banner-grid"
                     style={{ backgroundImage: `url("${slide.image}")` }}
-                    aria-hidden="true"
-                  />
-                  <div className="homepage-banner-copy">
-                    <h2>{slide.title}</h2>
-                    <p aria-hidden={!slide.description}>{slide.description || "\u00a0"}</p>
-                    <div className="homepage-hero-actions">
-                      {slide.primary_button_text && slide.primary_button_url && <Link className="homepage-action" href={slide.primary_button_url}>{slide.primary_button_text} ←</Link>}
-                      {slide.secondary_button_text && slide.secondary_button_url && <Link className="homepage-text-link" href={slide.secondary_button_url}>{slide.secondary_button_text} ←</Link>}
+                  >
+                    <div
+                      className="homepage-banner-image"
+                      style={{ backgroundImage: `url("${slide.image}")` }}
+                      aria-hidden="true"
+                    />
+                    <div className="homepage-banner-copy">
+                      <h2>{title}</h2>
+                      <p className="whitespace-pre-line">{description || "\u00a0"}</p>
+                      <div className="homepage-hero-actions">
+                        {isLeadSlide ? (
+                          <Link className="homepage-action" href="/courses">همه دوره‌ها ←</Link>
+                        ) : slide.primary_button_text && slide.primary_button_url ? (
+                          <Link className="homepage-action" href={slide.primary_button_url}>{slide.primary_button_text} ←</Link>
+                        ) : null}
+                        {!isLeadSlide && slide.secondary_button_text && slide.secondary_button_url && (
+                          <Link className="homepage-text-link" href={slide.secondary_button_url}>{slide.secondary_button_text} ←</Link>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </article>
-            </CarouselItem>
-          ))}
+                </article>
+              </CarouselItem>
+            )
+          })}
         </CarouselContent>
         {slides.length > 1 && <div className="homepage-banner-controls">
           <CarouselPagination className="mt-0" />

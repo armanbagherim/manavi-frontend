@@ -1,3 +1,4 @@
+import { publicName } from "@/lib/public-name"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Breadcrumb } from "@/components/ui/breadcrumb"
@@ -70,7 +71,7 @@ export default async function UserReviewDetailPage({
     { label: review.title || "تجربه", isActive: true },
   ]
 
-  const authorName = review.author_name || review.alias || "یکی از همنوایان"
+  const authorName = publicName(review.author_name, publicName(review.alias, "یکی از همنوایان"))
   const imageSrc = review.image_url || review.image
 
   const mediaType = review.video

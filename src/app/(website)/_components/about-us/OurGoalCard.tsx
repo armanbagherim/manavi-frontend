@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useState } from "react"
 import Image from "next/image"
 import { VideoPlayer } from "@/components/media"
 import { cn } from "@/lib/utils"
@@ -8,19 +9,24 @@ import type { Banner } from "@/types/banner"
 
 type OurGoalCardProps = {
   goal: Banner
+  fallbackImage?: string | null
+  preferFallbackImage?: boolean
   className?: string
 }
 
-function GoalMedia({ goal }: { goal: Banner }) {
-  if (goal.image) {
+function GoalMedia({ goal, fallbackImage, preferFallbackImage = false }: { goal: Banner; fallbackImage?: string | null; preferFallbackImage?: boolean }) {
+  const [failed, setFailed] = useState(false)
+  const image = failed && preferFallbackImage ? "/assets/abdi-spiritual-goals.jpg" : (preferFallbackImage ? fallbackImage : goal.image) || goal.image || fallbackImage
+  if (image) {
     return (
       <Image
-        src={goal.image}
-        alt="هدف"
+        src={image}
+        alt={preferFallbackImage ? "علیرضا عبدی در بخش اهداف معنوی" : "تصویر مرتبط با هدف معنوی"}
         fill
-        sizes="(min-width: 1024px) 420px, (min-width: 640px) 320px, 45vw"
+        sizes="(min-width: 1024px) 480px, 100vw"
         loading="lazy"
-        className="object-cover"
+        className="object-cover object-center"
+        onError={() => setFailed(true)}
         priority={false}
       />
     )
@@ -38,19 +44,19 @@ function GoalMedia({ goal }: { goal: Banner }) {
   return <div className="absolute inset-0 bg-neutral-100" />
 }
 
-export default function OurGoalCard({ goal, className }: OurGoalCardProps) {
+export default function OurGoalCard({ goal, fallbackImage, preferFallbackImage, className }: OurGoalCardProps) {
   const card = (
     <article
-      className="flex h-full items-stretch overflow-hidden rounded-2xl border border-neutral-200/70 bg-white transition-colors hover:border-neutral-300"
+      className="grid h-full items-start gap-5 rounded-2xl border border-neutral-200/70 bg-white p-3 sm:p-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"
       dir="rtl"
     >
-      <div className="relative w-[38%] shrink-0 overflow-hidden sm:w-[42%]">
-        <GoalMedia goal={goal} />
+      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-neutral-100">
+        <GoalMedia goal={goal} fallbackImage={fallbackImage} preferFallbackImage={preferFallbackImage} />
       </div>
 
-      <div className="flex min-w-0 flex-1 items-center p-4 sm:p-5">
+      <div className="min-w-0 px-1 pb-2 sm:px-2">
         <div
-          className="prose prose-neutral prose-sm max-w-none text-neutral-700"
+          className="prose prose-neutral max-w-none text-[15px] leading-8 text-neutral-700 sm:text-base [&_p]:my-2 [&_p]:leading-8"
           dangerouslySetInnerHTML={{ __html: goal.content ?? "" }}
         />
       </div>

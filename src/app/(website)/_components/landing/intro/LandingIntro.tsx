@@ -8,7 +8,7 @@ export default function LandingIntro({ summary, video }: { summary?: string | nu
     <section className="homepage-container homepage-intro" dir="rtl" aria-labelledby="about-heading">
       <div className="homepage-intro-copy">
         <p className="homepage-kicker">درباره مجموعه</p>
-        <h2 id="about-heading">چند دقیقه‌ای با علیرضا عبدی...</h2>
+        <h2 id="about-heading">درباره علیرضا عبدی</h2>
         {summary && <div className="homepage-intro-text">{summary.split(/\n+/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>}
         <Link className="homepage-text-link" href="/about-us">بیشتر درباره ما بخوانید ←</Link>
       </div>

@@ -4,7 +4,7 @@ import { usePaginatedData } from "@/hooks/use-infinite-fetch"
 import { Course, CourseFilters } from "@/types/course"
 import DiscussionCard from "../../_components/landing/discussion/DiscussionCard"
 import CourseCardSkeleton from "./course-card-skeleton"
-import { useParams, useSearchParams } from "next/navigation"
+import { useSearchParams } from "next/navigation"
 import { useMemo } from "react"
 import { ErrorState, EmptyState, LoadingState } from "@/components/shared"
 import { Separator } from "@/components/ui/separator"
@@ -12,6 +12,7 @@ import { useSession } from "next-auth/react"
 import { getSessionId } from "@/lib/client-cookies"
 
 interface CoursesListProps {
+  categoryId?: string
   initialData?: {
     results: Course[]
     next: string | null
@@ -20,18 +21,13 @@ interface CoursesListProps {
   }
 }
 
-export default function CoursesList({ initialData }: CoursesListProps) {
+export default function CoursesList({ initialData, categoryId }: CoursesListProps) {
   const searchParams = useSearchParams()
   const { data: session, status } = useSession()
-  const routeParams = useParams()
 
   // Extract filters from URL parameters
   const filters = useMemo((): CourseFilters => {
-    const routeCategory =
-      (routeParams?.slug as string | undefined) ?? undefined
-    const category = routeCategory
-      ? decodeURIComponent(routeCategory)
-      : searchParams.get("category")
+    const category = categoryId ?? searchParams.get("category")
     const type = searchParams.get("type")
     const status = searchParams.get("status")
     const level = searchParams.get("level")
@@ -46,7 +42,7 @@ export default function CoursesList({ initialData }: CoursesListProps) {
       ...(ordering && ordering !== "all" && { ordering }),
       ...(search && search.trim() && { search: search.trim() }),
     }
-  }, [searchParams, routeParams])
+  }, [searchParams, categoryId])
 
   // Build the API URL with filters
   const buildApiUrl = () => {
@@ -61,7 +57,7 @@ export default function CoursesList({ initialData }: CoursesListProps) {
     if (filters.search) searchParams.append("search", filters.search)
 
     const queryString = searchParams.toString()
-    const baseUrl = `${process.env.NEXT_PUBLIC_API_V1}/courses/list`
+    const baseUrl = "/api/course-catalog"
     return queryString ? `${baseUrl}?${queryString}` : baseUrl
   }
 
@@ -111,6 +107,10 @@ export default function CoursesList({ initialData }: CoursesListProps) {
   }
 
   // Empty state - only show if no items and not loading
+  if (items.length === 0 && isError) {
+    return <ErrorState onRetry={() => refetch()} />
+  }
+
   if (items.length === 0 && !isLoading) {
     return (
       <EmptyState

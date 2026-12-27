@@ -1,4 +1,5 @@
 import type { GratitudePost } from "@/types/community";
+import { safeGratitudePost } from "@/lib/public-name";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_V1 || process.env.API_V1!;
 
@@ -62,7 +63,7 @@ export const fetchMyGratitudePosts = (accessToken: string) =>
     "/account/profile/gratitude-posts/",
     accessToken,
     "خطا در بارگذاری یادداشت‌های سپاسگزاری"
-  );
+  ).then(posts => posts.map(safeGratitudePost));
 
 export const fetchMySessionAttendance = (accessToken: string) =>
   fetchProfileList<SessionAttendance>(

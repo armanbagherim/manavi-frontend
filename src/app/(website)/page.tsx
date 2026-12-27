@@ -1,4 +1,4 @@
-import { getHomeSlider, getLandingPageData } from "./actions"
+import { getHomeSlider, getLandingPageData, getHomepageSections } from "./actions"
 import { getAboutUsData } from "./about-us/actions"
 import { fetchGratitudePosts } from "@/lib/api/community"
 import { getMarketplaceProductsList } from "./marketplace/data/marketplace"
@@ -14,7 +14,7 @@ import LandingSupportOptions from "./_components/landing/support/LandingSupportO
 import LandingPrayerExcerpt from "./_components/landing/support/LandingPrayerExcerpt"
 import LandingBanners from "./_components/landing/LandingBanners"
 import LandingOnlineCourses from "./_components/landing/online-courses/LandingOnlineCourses"
-import { getCoursesList } from "./courses/data/courses"
+import { fetchCuratedCourses, DAILY_CONVERSATION_COURSE_IDS, PRACTICAL_COURSE_IDS, FOUNDATIONAL_COURSE_IDS } from "@/lib/landing-course-sections"
 import "./homepage.css"
 
 export const metadata = {
@@ -54,26 +54,46 @@ export default async function Landing() {
       safely(() => getHomeSlider()),
     ])
 
-  const rawIntro = toPlainText(
-    aboutUs?.journey_start_summary || aboutUs?.about
-  )
+  const rawIntro = toPlainText(aboutUs?.journey_start_summary || aboutUs?.about)
   const introSummary = data.introduction_text || rawIntro || null
-  const courseCategory = data.special_courses[0]?.category?.id
-  const onlineCourses = courseCategory
-    ? await safely(() => getCoursesList({ type: "online", category: String(courseCategory) }))
-    : null
+  const homepageSections = await safely(() => getHomepageSections())
+  const section = (key: "daily_conversations" | "practical_courses" | "foundational_offline") =>
+    homepageSections?.sections.find((item) => item.key === key)
+  const dailySection = section("daily_conversations")
+  const practicalSection = section("practical_courses")
+  const foundationalSection = section("foundational_offline")
+  // If the operational endpoint is reachable, its empty sections are authoritative.
+  const [dailyConversations, practicalCourses, foundationalCourses] = await Promise.all([
+    homepageSections
+      ? dailySection?.courses ?? []
+      : fetchCuratedCourses(DAILY_CONVERSATION_COURSE_IDS, ["گفتگو"], data.discussions),
+    homepageSections
+      ? practicalSection?.courses ?? []
+      : fetchCuratedCourses(PRACTICAL_COURSE_IDS, ["شکرگزاری", "هدف گذاری"], data.special_courses),
+    homepageSections
+      ? foundationalSection?.courses ?? []
+      : fetchCuratedCourses(FOUNDATIONAL_COURSE_IDS, ["صفات الهی", "اختیار و اجبار"]),
+  ])
 
   return (
     <main className="homepage">
       <LandingBanners slider={slider} />
+      <LandingSessions discussions={dailyConversations} title={dailySection?.title} />
+      <LandingSpecialCourses
+        courses={practicalCourses}
+        title={practicalSection?.title ?? "دوره‌های آموزشی کاربردی"}
+        description="دوره‌های کاربردی برای تمرین شکرگزاری و هدف‌گذاری."
+        ctaText="همه دوره‌ها"
+        ctaHref="/courses"
+      />
+      <LandingOnlineCourses
+        courses={foundationalCourses}
+        title={foundationalSection?.title}
+      />
       <LandingFeaturedBooks books={featuredBooks ?? []} />
       <LandingPrayerExcerpt content={data} />
       <LandingIntro summary={introSummary} video={aboutUs?.about_video} />
       <LandingSupportOptions content={data} />
-      <LandingOnlineCourses courses={onlineCourses?.results ?? data.special_courses} />
-      <LandingSpecialCourses courses={data.special_courses} />
-      <LandingSessions discussions={data.discussions} />
-      {/* <LandingSeminars seminars={data.seminars} seminar_banners={data.seminar_banners} title="جلسات آفلاین و همایش‌ها" /> */}
       <LandingGratitudePreview posts={gratitudePosts ?? []} />
       <LandingUserReview
         reviews={data.reviews}

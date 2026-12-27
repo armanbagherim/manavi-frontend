@@ -1,5 +1,7 @@
 "use client"
 
+import { publicName } from "@/lib/public-name"
+
 import { cn } from "@/lib/utils"
 import { Card } from "@/components/ui/card"
 import Link from "next/link"
@@ -21,7 +23,7 @@ type UserReviewCardProps = {
 }
 
 function AuthorLine({ review }: { review: UserReview }) {
-  const author = review.author_name || review.alias || "یکی از همنوایان"
+  const author = publicName(review.author_name, publicName(review.alias, "یکی از همنوایان"))
   return (
     <span className="truncate text-[11px] font-medium text-neutral-400">
       {author}

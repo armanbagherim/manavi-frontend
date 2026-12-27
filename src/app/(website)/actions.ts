@@ -1,5 +1,7 @@
 "use server"
 
+import { safeUserReview } from "@/lib/public-name"
+
 import { revalidatePath, revalidateTag } from "next/cache"
 import { auth } from "@/auth"
 import { redirect } from "next/navigation"
@@ -42,6 +44,33 @@ interface AchievementDto {
 export interface LandingPageStatisticDto {
   title: string
   value: string
+}
+
+export type HomepageSectionKey =
+  | "daily_conversations"
+  | "practical_courses"
+  | "foundational_offline"
+  | "events_courses"
+
+export interface HomepageSectionDto {
+  key: HomepageSectionKey
+  title: string
+  order: number
+  courses: Course[]
+}
+
+export interface HomepageSectionsDto {
+  version: number
+  sections: HomepageSectionDto[]
+}
+
+export async function getHomepageSections(): Promise<HomepageSectionsDto> {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_V1}/pages/homepage-sections/`,
+    { cache: "no-store" },
+  )
+  if (!response.ok) throw new Error(`Homepage sections unavailable: ${response.status}`)
+  return response.json() as Promise<HomepageSectionsDto>
 }
 
 interface LandingPageDto {
@@ -210,9 +239,9 @@ export async function getLandingPageData(): Promise<LandingPageDto> {
     throw new Error("خطا در بارگذاری اطلاعات صفحه اصلی")
   }
 
-  const data = await response.json()
+  const data = await response.json() as LandingPageDto
 
-  return data
+  return { ...data, reviews: (data.reviews ?? []).map(safeUserReview) }
 }
 
 export async function getHomeSlider(): Promise<HomeSlider | null> {

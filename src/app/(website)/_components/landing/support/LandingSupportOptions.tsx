@@ -14,7 +14,7 @@ export default function LandingSupportOptions({ content }: { content: SupportCon
   return (
     <section className="homepage-support-options" dir="rtl" aria-labelledby="support-options-title">
       <div className="homepage-container">
-        <h2 id="support-options-title">همراهی با طریق شکرگزاری</h2>
+        <h2 id="support-options-title">یک جرعه آگاهی</h2>
         <article className="grid items-center gap-6 rounded-2xl bg-white p-6 text-right md:grid-cols-2 md:p-8">
           <div className="min-w-0">
             <div className="mb-3 flex items-center gap-2 text-primary">

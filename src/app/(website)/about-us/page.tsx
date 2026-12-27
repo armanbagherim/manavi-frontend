@@ -18,7 +18,7 @@ export default async function AboutUs() {
       <JourneyStartSummary contentHtml={data.journey_start_summary} />
       <AboutUsContent contentHtml={data.about} video={data.about_video} />
       <OurMission contentHtml={data.our_mission} />
-      <OurGoals goals={data.our_goals} />
+      <OurGoals goals={data.our_goals} fallbackImage={data.spiritual_goals_image || "/assets/abdi-spiritual-goals.jpg"} />
       {/* <StaticContent /> */}
       <FaqSection faqs={faqs} />
     </main>

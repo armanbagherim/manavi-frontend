@@ -2,6 +2,8 @@
 
 import { cn } from "@/lib/utils"
 import type { Banner } from "@/types/banner"
+import type { Course } from "@/types/course"
+import CourseCard from "@/app/(website)/courses/_components/course-card"
 import BannerCard from "@/components/shared/banner-card"
 import {
   Carousel,
@@ -17,19 +19,21 @@ type LandingSeminarsProps = {
   seminar_banners: Banner[]
   title?: string
   className?: string
+  featuredCourses?: Course[]
 }
 
 export default function LandingSeminars({
   seminars,
   seminar_banners,
-  title = "همایش ها و سمینار ها",
+  title = "همایش‌ها و سمینارها",
   className,
+  featuredCourses = [],
 }: LandingSeminarsProps) {
   const hasSeminars = Array.isArray(seminars) && seminars.length > 0
   const hasSeminarBanners =
     Array.isArray(seminar_banners) && seminar_banners.length > 0
 
-  if (!hasSeminars && !hasSeminarBanners) return null
+  if (!hasSeminars && !hasSeminarBanners && !featuredCourses.length) return null
 
   return (
     <section
@@ -45,12 +49,12 @@ export default function LandingSeminars({
       </div>
 
       {/* Responsive grid: Right carousel (seminar_banners), Left grid (seminars) */}
-      <div
+      {(hasSeminars || hasSeminarBanners) && <div
         className={cn(
           "grid gap-5",
           hasSeminarBanners && hasSeminars
             ? "grid-cols-1 md:grid-cols-12"
-            : "grid-cols-1 w-[75%] mx-auto"
+            : "grid-cols-1 w-full max-w-4xl mx-auto"
         )}
       >
         {hasSeminarBanners && (
@@ -78,7 +82,15 @@ export default function LandingSeminars({
             </div>
           </div>
         )}
-      </div>
+      </div>}
+      {featuredCourses.length > 0 && (
+        <div className="mt-2 border-t border-neutral-200 pt-5">
+          <h3 className="mb-4 text-base font-bold text-neutral-800">دوره‌های مرتبط با شکرگزاری و ایمان</h3>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredCourses.map((course) => <CourseCard key={course.id} course={course} badgeText="دوره ویژه · رایگان" />)}
+          </div>
+        </div>
+      )}
     </section>
   )
 }

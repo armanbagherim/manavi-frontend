@@ -57,6 +57,9 @@ export default function SpecialCourseCard({
           ) : (
             <div className="absolute inset-0 bg-neutral-100" />
           )}
+          {(course.is_free || course.final_price === 0) && (
+            <span className="absolute left-3 top-3 rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-emerald-800 shadow-sm">رایگان</span>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-4 sm:p-5">

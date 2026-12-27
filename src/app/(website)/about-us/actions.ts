@@ -12,6 +12,7 @@ export interface AboutUsDto {
   about_video: string
   our_mission: string
   our_goals: Banner[]
+  spiritual_goals_image?: string | null
 }
 
 export async function getAboutUsData(): Promise<AboutUsDto> {

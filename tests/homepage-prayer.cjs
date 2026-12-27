@@ -41,7 +41,7 @@ const renderSupport = value => renderToStaticMarkup(React.createElement(SupportO
 const renderPrayer = value => renderToStaticMarkup(React.createElement(Prayer, { content: value }))
 const support = renderSupport(supportContent)
 const prayer = renderPrayer(prayerContent)
-assert.ok(support.includes("همراهی با طریق شکرگزاری"))
+assert.ok(support.includes("یک جرعه آگاهی"))
 assert.ok(support.includes("Support"))
 assert.ok(support.includes("Independent text"))
 assert.ok(prayer.includes("Prayer"))

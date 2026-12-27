@@ -3,7 +3,7 @@ import { BackButton } from "@/components/shared"
 import CourseFilter from "@/app/(website)/courses/_components/course-filter"
 import CoursesList from "@/app/(website)/courses/_components/courses-list"
 import CourseSearchSort from "@/app/(website)/courses/_components/course-search-sort"
-import { getInitialCourses } from "@/app/(website)/courses/data/courses"
+import { getInitialCourses } from "@/app/(website)/courses/data/catalog-server"
 import { getCourseCategoryBySlug } from "@/app/(website)/courses/actions"
 import { notFound } from "next/navigation"
 import type { CourseFilters } from "@/types/course"
@@ -79,7 +79,7 @@ export default async function CoursesByCategoryPage({ params, searchParams }: Ca
           <div className="mb-6">
             <CourseSearchSort />
           </div>
-          <CoursesList initialData={initialData} />
+          <CoursesList initialData={initialData} categoryId={category.id.toString()} />
         </section>
       </div>
     </main>

@@ -17,7 +17,7 @@
   background: var(--home-warm);
   display: flex;
   flex-direction: column;
-  gap: clamp(40px, 5vw, 80px);
+  gap: clamp(28px, 3vw, 48px);
   padding-block-end: 72px;
   overflow: clip;
 }
@@ -109,15 +109,15 @@
 .homepage-books article a:last-child { background: var(--home-primary); border-radius: 8px; box-shadow: none; }
 @media (max-width: 767px) {
   .homepage > .container, .homepage-container { width: min(100% - 32px, 1280px); }
-  .homepage { gap: 44px; }
+  .homepage { gap: 32px; }
   .homepage-banner-grid, .homepage-intro, .homepage-featured-books, .homepage-support-grid { grid-template-columns: 1fr; }
   .homepage-banner-grid { display: grid; height: auto; grid-template-columns: 1fr; background-image: none !important; background-color: white; }
   .homepage-banner-image { display: block; aspect-ratio: 16 / 9; background-position: center; background-size: cover; }
-  .homepage-banner-copy { position: static; display: grid; grid-template-rows: 60px 72px 96px; gap: 4px; min-height: 268px; padding: 16px 24px; color: #252b27; background: white; }
+  .homepage-banner-copy { position: static; display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 0; padding: 18px 20px 20px; color: #252b27; background: white; }
   .homepage-banner-copy > * { width: 100%; max-width: none; margin: 0; }
-  main.homepage .homepage-banners .homepage-banner-copy h2 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; align-self: end; margin: 0; color: #252b27; font-size: 20px; line-height: 1.5; }
-  main.homepage .homepage-banners .homepage-banner-copy p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; align-self: start; margin: 0; color: #5d665f; font-size: 14px; line-height: 1.6; }
-  .homepage-hero-actions { min-height: 96px; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; margin: 0; }
+  main.homepage .homepage-banners .homepage-banner-copy h2 { margin: 0; color: #252b27; font-size: 20px; line-height: 1.55; }
+  main.homepage .homepage-banners .homepage-banner-copy p { margin: 0; color: #5d665f; font-size: 14px; line-height: 1.8; }
+  .homepage-hero-actions { min-height: 0; flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; margin: 0; }
   main.homepage .homepage-banners .homepage-banner-copy .homepage-text-link { color: var(--home-primary); }
   main.homepage .homepage-banners .homepage-banner-copy .homepage-action { color: white; }
   .homepage-featured-books { gap: 16px; }
