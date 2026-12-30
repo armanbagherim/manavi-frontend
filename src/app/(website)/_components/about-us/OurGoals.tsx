@@ -15,11 +15,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 
 type OurGoalsProps = {
   goals: Banner[]
-  fallbackImage?: string | null
   className?: string
 }
 
-export default function OurGoals({ goals, className, fallbackImage }: OurGoalsProps) {
+export default function OurGoals({ goals, className }: OurGoalsProps) {
   const [api, setApi] = useState<CarouselApi | null>(null)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
@@ -79,14 +78,14 @@ export default function OurGoals({ goals, className, fallbackImage }: OurGoalsPr
           </div>}
         </div>
 
-        {goals.length === 1 ? <OurGoalCard goal={goals[0]} fallbackImage={fallbackImage} preferFallbackImage /> : <Carousel opts={{ align: "start" }} setApi={setApi} className="w-full">
+        {goals.length === 1 ? <OurGoalCard goal={goals[0]} /> : <Carousel opts={{ align: "start" }} setApi={setApi} className="w-full">
           <CarouselContent>
-            {goals.map((goal, index) => (
+            {goals.map((goal) => (
               <CarouselItem
                 key={goal.id}
                 className="basis-[94%] lg:basis-[86%]"
               >
-                <OurGoalCard goal={goal} fallbackImage={fallbackImage} preferFallbackImage={index === 0} />
+                <OurGoalCard goal={goal} />
               </CarouselItem>
             ))}
           </CarouselContent>

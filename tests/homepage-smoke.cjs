@@ -7,15 +7,16 @@ async function json(path) {
 }
 
 async function main() {
-  const [landing, slider, courses] = await Promise.all([
-    json("/pages/landing/"), json("/pages/home-slider/"), json("/courses/list/?type=online"),
+  const [landing, homepage, slider, courses] = await Promise.all([
+    json("/pages/landing/"), json("/pages/homepage-sections/"), json("/pages/home-slider/"), json("/courses/list/?type=online"),
   ])
   assert.ok(landing.introduction_text.length > 100 && landing.introduction_text.length < 500)
   assert.ok(landing.hero_description.includes("بارالها"))
   assert.ok(Object.hasOwn(landing, "hero_audio"))
   assert.ok(landing.hero_audio)
-  assert.equal(landing.discussions.length, 3)
-  assert.ok(!landing.discussions.some(course => course.title.includes("مدرسه معنوی")))
+  const dailyConversations = homepage.sections.find(section => section.key === "daily_conversations")?.courses ?? []
+  assert.equal(dailyConversations.length, 4)
+  assert.ok(dailyConversations.some(course => course.title.includes("مدرسه معنوی")))
   assert.ok(landing.special_courses.some(course => course.title.includes("مدرسه معنوی")))
   const [evening, about] = await Promise.all([
     json("/courses/detail/2/"), json("/pages/about-us/"),

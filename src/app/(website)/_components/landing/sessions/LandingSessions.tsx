@@ -14,9 +14,9 @@ export default function LandingSessions({ discussions, title }: { discussions: C
       <Carousel opts={{ align: "start", direction: "rtl" }} aria-label="گفت‌وگوهای روزانه">
         <CarouselContent>
           {discussions.map((discussion) => (
-            <CarouselItem key={discussion.id} className="basis-full sm:basis-1/2 lg:basis-1/3">
+            <CarouselItem key={discussion.id} className="basis-full sm:basis-1/2 lg:basis-1/4">
               <article className="homepage-discussion-card">
-                {discussion.image && <div className="homepage-discussion-image"><Image src={discussion.image} alt={discussion.title} fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" className="object-contain" /></div>}
+                {discussion.image && <div className="homepage-discussion-image"><Image src={discussion.image} alt={discussion.title} fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw" className="object-contain" /></div>}
                 <h3>{discussion.title}</h3>
                 {discussion.sub_title && <p>{discussion.sub_title}</p>}
                 <Link href={`/courses/${discussion.id}/${discussion.slug}`} className="homepage-action">مشاهده دوره ←</Link>
