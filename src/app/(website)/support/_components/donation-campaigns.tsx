@@ -1,9 +1,49 @@
+"use client"
+
+import { useState } from "react"
 import type { DonationCampaign } from "@/types/community"
+import { cn } from "@/lib/utils"
 import { ArrowLeft, HeartHandshake, Target } from "lucide-react"
 
 function formatAmount(value: string | null) {
   const num = Number(value)
   return num ? num.toLocaleString("fa-IR") : "۰"
+}
+
+function CampaignDescription({
+  campaignId,
+  text,
+}: {
+  campaignId: number
+  text: string
+}) {
+  const [expanded, setExpanded] = useState(false)
+  const canExpand = text.length > 300
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <p
+        id={`campaign-description-${campaignId}`}
+        className={cn(
+          "whitespace-pre-line text-sm leading-7 text-neutral-600",
+          canExpand && !expanded && "line-clamp-5",
+        )}
+      >
+        {text}
+      </p>
+      {canExpand && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={`campaign-description-${campaignId}`}
+          onClick={() => setExpanded((value) => !value)}
+          className="text-xs font-bold text-primary-800 underline-offset-4 hover:underline"
+        >
+          {expanded ? "مشاهده کمتر" : "مشاهده بیشتر"}
+        </button>
+      )}
+    </div>
+  )
 }
 
 export default function DonationCampaigns({
@@ -65,7 +105,7 @@ export default function DonationCampaigns({
         </a>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="flex flex-col gap-5">
         {campaigns.map((campaign) => {
           const hasGoal =
             campaign.target_amount != null && Number(campaign.target_amount) > 0
@@ -76,9 +116,10 @@ export default function DonationCampaigns({
           return (
             <article
               key={campaign.id}
-              className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-neutral-200/70 bg-white shadow-[0_18px_50px_-42px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_30px_70px_-42px_rgba(14,180,141,0.45)]"
+              dir="rtl"
+              className="group flex w-full flex-col overflow-hidden rounded-[28px] border border-neutral-200/70 bg-white shadow-[0_18px_50px_-42px_rgba(15,23,42,0.35)] transition duration-300 hover:border-primary/30 hover:shadow-[0_30px_70px_-42px_rgba(14,180,141,0.45)] md:flex-row"
             >
-              <div className="relative aspect-square w-full overflow-hidden bg-neutral-100">
+              <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-neutral-100 md:aspect-auto md:min-h-[280px] md:w-[40%]">
                 {imageSrc ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -102,14 +143,15 @@ export default function DonationCampaigns({
                 )}
               </div>
 
-              <div className="flex flex-1 flex-col gap-3 p-5">
+              <div className="flex min-w-0 flex-1 flex-col gap-3 p-5 sm:p-6">
                 <h3 className="line-clamp-2 text-base font-extrabold leading-7 text-neutral-900">
                   {campaign.name}
                 </h3>
                 {campaign.description && (
-                  <p className="line-clamp-3 text-sm leading-7 text-neutral-500">
-                    {campaign.description}
-                  </p>
+                  <CampaignDescription
+                    campaignId={campaign.id}
+                    text={campaign.description}
+                  />
                 )}
 
                 <div className="mt-auto flex flex-col gap-3 border-t border-neutral-100 pt-4">

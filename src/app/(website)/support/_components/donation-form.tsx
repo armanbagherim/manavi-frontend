@@ -11,7 +11,7 @@ import { createDonation } from "@/lib/api/community"
 import type { DonationCampaign } from "@/types/community"
 import { Check, HeartHandshake, Lock, Wallet } from "lucide-react"
 
-const PRESET_AMOUNTS = [100_000, 500_000, 1_000_000, 5_000_000]
+const PRESET_AMOUNTS = [50_000, 100_000, 200_000, 300_000, 500_000]
 
 export default function DonationForm({
   campaigns = [],
@@ -134,7 +134,7 @@ export default function DonationForm({
           <span className="text-xs font-bold text-neutral-700">
             مبالغ پیشنهادی
           </span>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
             {PRESET_AMOUNTS.map((preset) => {
               const active = selectedAmount === preset
               return (
